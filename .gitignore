@@ -12,3 +12,5 @@ coverage/
 graphify-out/
 # local-only inspiration screenshots, not part of the project
 reference/
+# local-only planning document
+PRD.md

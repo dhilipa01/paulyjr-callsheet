@@ -5,8 +5,8 @@ The project is built in stages. Each stage is a branch merged into `main` and ma
 | Stage | Contents | Tag | Status |
 |---|---|---|---|
 | 0 | Plan, documentation, database schema, sample sheet | `stage-0-plan` | Done |
-| 1 | First deploy: app shell, security headers, `robots.txt`, a health route that reads the database | `stage-1-deploy` | Next |
-| 2 | Types, the time model and its sort, first test, continuous integration | `stage-2-core` | |
+| 1 | First deploy: app shell, security headers, `robots.txt`, a health route that reads the database | `stage-1-deploy` | Done |
+| 2 | Types, the time model and its sort, first test, continuous integration | `stage-2-core` | Next |
 | 3 | Read-only sheet view from the sample, desktop and mobile grid | `stage-3-view` | |
 | 4 | Editor, browser saving, a bottom-sheet editor for one row on a phone | `stage-4-editor` | |
 | 5 | A4 print layout with page breaks | `stage-5-print` | |
@@ -27,10 +27,12 @@ The project is built in stages. Each stage is a branch merged into `main` and ma
 - Weather comes from MET Norway through the project's own server route. Sunrise and sunset are computed on the device. Dates beyond the nine-day forecast show "Tbd".
 - Live updates start as polling of the sheet revision. A Supabase Broadcast ping that carries no data follows if time allows.
 - The sample sheet is mock data.
+- Stack: Vite, React and TypeScript for the app, and Hono for the API as one Vercel function behind `/api/*`. The share token sits after the `#`, so the sheet page has to render in the browser.
+- The server reaches Postgres through the Supabase transaction pooler with the `postgres` package. The Supabase Data API is switched off, so no REST surface exists (see `docs/SETUP.md`).
 
 ## Open
 
-- The front-end stack is confirmed at stage 1. The leading choice is Vite, React and TypeScript with Vercel functions, because the share token sits after the `#` and so the sheet page has to render in the browser.
+- Whether the optional Broadcast ping in stage 9 fits the time left.
 
 ## Not planned
 
