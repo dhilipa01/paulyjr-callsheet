@@ -1,0 +1,172 @@
+@layer components {
+  /* Badge: 88 px on a phone, 104 px from 48rem. */
+  .hero-badge {
+    inline-size: 5.5rem;
+    block-size: auto;
+    color: var(--ink);
+  }
+
+  @container (min-width: 48rem) {
+    .hero-badge {
+      inline-size: 6.5rem;
+    }
+  }
+
+  .hero-badge__letters {
+    font-family: var(--font-text);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  /* Entrance: draw the outline once. The resting state is the final state. */
+  .hero-badge__outline {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: hero-draw var(--dur-slow) var(--ease-out) backwards;
+  }
+
+  .hero-badge__letters,
+  .hero-badge__holes {
+    animation: hero-fade var(--dur-base) var(--ease-out) backwards;
+    animation-delay: var(--dur-slow);
+  }
+
+  @keyframes hero-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Day timeline: flags above and below one line, packed into lanes so labels never collide. */
+  .daytl {
+    --lane: calc(var(--space-8) + var(--space-2));
+    --line-y: calc(var(--above) * var(--lane));
+    position: relative;
+    inline-size: 100%;
+    block-size: calc((var(--above) + var(--below)) * var(--lane) + var(--space-1));
+    margin-block: var(--space-2);
+  }
+
+  .daytl__line {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: var(--line-y);
+    block-size: 2px;
+    background: var(--ink);
+    transform-origin: left;
+    animation: daytl-line var(--dur-slow) var(--ease-out) backwards;
+  }
+
+  .daytl__tick {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inline-size: max-content;
+    max-inline-size: 60%;
+    block-size: calc((var(--level) + 1) * var(--lane));
+    padding-inline: var(--space-2);
+    border-inline-start: 1px solid var(--ink-muted);
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-xs);
+    line-height: 1.2;
+    z-index: calc(10 - var(--level));
+    animation: daytl-tick var(--dur-base) var(--ease-out) backwards;
+    animation-delay: calc(var(--dur-slow) + var(--i) * 40ms);
+  }
+
+  /* Opaque, so the leader of a higher flag passes behind a lower flag's text. */
+  .daytl__text {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-start;
+    padding-inline: var(--space-1);
+    background: var(--paper);
+  }
+
+  .daytl__tick--end .daytl__text {
+    align-self: flex-end;
+  }
+
+  .daytl__tick--above {
+    inset-block-start: calc(var(--line-y) - (var(--level) + 1) * var(--lane));
+    justify-content: flex-start;
+  }
+
+  .daytl__tick--below {
+    inset-block-start: var(--line-y);
+    justify-content: flex-end;
+  }
+
+  .daytl__tick--end {
+    inset-inline-start: auto;
+    inset-inline-end: calc(100% - var(--x));
+    border-inline-start: 0;
+    border-inline-end: 1px solid var(--ink-muted);
+    text-align: end;
+  }
+
+  .daytl__tick::before {
+    content: '';
+    position: absolute;
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border-radius: 50%;
+    background: var(--ink);
+    inset-inline-start: calc(var(--space-1) * -1 - 0.5px);
+  }
+
+  .daytl__tick--above::before {
+    inset-block-end: calc(var(--space-1) * -1);
+  }
+
+  .daytl__tick--below::before {
+    inset-block-start: calc(var(--space-1) * -1);
+  }
+
+  .daytl__tick--end::before {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--space-1) * -1 - 0.5px);
+  }
+
+  .daytl__name {
+    color: var(--ink-muted);
+  }
+
+  .daytl__tick--key {
+    border-color: var(--attention-rule);
+  }
+
+  .daytl__tick--key::before {
+    background: var(--attention-rule);
+  }
+
+  .daytl__tick--key .daytl__label {
+    padding-inline: var(--space-1);
+    border-radius: var(--radius);
+    background: var(--attention-bg);
+    color: var(--ink);
+  }
+
+  .daytl__tick--key .daytl__name {
+    color: var(--ink);
+  }
+
+  @keyframes daytl-line {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes daytl-tick {
+    from {
+      opacity: 0;
+    }
+  }
+}
