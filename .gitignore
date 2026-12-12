@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.local
+coverage/
+.DS_Store
+.idea/
+.vscode/
+graphify-out/
+# local-only inspiration screenshots, not part of the project
+reference/
