@@ -34,7 +34,9 @@ The default is the public OpenStreetMap Nominatim service.[^nominatim]
 ## First deploy
 
 - [ ] A Vercel project and a Supabase project in nearby regions.
-- [ ] Environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only, never with a `NEXT_PUBLIC_` or `VITE_` prefix), `MET_USER_AGENT`, `GEOCODER_URL`.
+- [ ] Environment variables: `DATABASE_URL` (the Supabase transaction pooler string, server only, never with a `VITE_` prefix, stored in Vercel as a sensitive variable), `MET_USER_AGENT`, `GEOCODER_URL`.
+- [ ] Supabase: switch the Data API off, switch automatic RLS on, and choose an alphanumeric database password. A password with characters such as `/`, `=` or `>` must be percent-encoded inside the URL, because Node's URL parser is stricter than `psql`.
+- [ ] Server code that Node runs as an ES module needs explicit `.js` extensions on relative imports (`'./adapters/db.js'`). Without them the Vercel function fails with `ERR_MODULE_NOT_FOUND`.
 - [ ] Security headers and a content security policy live on the first deploy: `default-src 'self'`, `connect-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, no inline scripts, HSTS, `nosniff`, a restrictive `Permissions-Policy`.
 - [ ] `robots.txt` with `Disallow: /s/` and `Disallow: /api/`, plus `X-Robots-Tag: noindex, nofollow` and `Referrer-Policy: no-referrer` on `/s/*`.
 - [ ] A health route that reads the database. The anon key must get nothing from the REST API, because row-level security is on and there are no policies.

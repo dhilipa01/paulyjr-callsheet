@@ -25,7 +25,7 @@ O/C      -    Producers' set visit
 
 The sample is made up. The film, the cast and the location come from public sources, but the date, the times and every phone number and email are fictional. See [Sample data](#sample-data).
 
-> Status: stage 0, the plan. The database schema, the sample sheet and the documentation are in place. The app is not built yet. See the [roadmap](docs/ROADMAP.md).
+> Status: stage 1. The app shell and the API health route are deployed at https://paulyjr-callsheet.vercel.app, with the security headers and the database connection checked. The call sheet itself is not built yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Why
 
@@ -71,13 +71,25 @@ A person who holds a view link can only share that view link, because the server
 
 ## Development
 
-```text
-docs/        reference, roadmap, set-up and manual-check lists
-examples/    the sample sheet, seed.json
-supabase/    the database schema, schema.sql
+Node 22 or newer is required (see `.nvmrc`). Copy `.env.example` to `.env`, set `DATABASE_URL`, then:
+
+```bash
+npm install
+npm run typecheck
+npm run build
 ```
 
-The code arrives in stage 1.
+```text
+src/core/      pure TypeScript with no outside imports (arrives in stage 2)
+src/server/    the Hono API: routes, and adapters for outside services
+src/web/       the React app
+api/           mounts the API as the one Vercel function behind /api/*
+docs/          reference, roadmap, set-up and manual-check lists
+examples/      the sample sheet, seed.json
+supabase/      the database schema, schema.sql
+```
+
+The dependency rule: `web` and `server` may import `core`, `core` imports nothing, and `web` reaches `server` only over HTTP.
 
 ## Contributing
 
