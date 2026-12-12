@@ -1,0 +1,22 @@
+# Verify manually
+
+Checks that tests cannot cover. Tick each one on a real device before the final tag.
+
+## Mobile editor
+- [ ] The bottom sheet for one row opens and closes on iOS Safari and Android Chrome, at 375 and 360 pixels wide.
+- [ ] The keyboard does not cover the focused field, and Save and Cancel stay reachable.
+- [ ] The time picker shows AM/PM and the O/C option, and a saved row sorts into the right place.
+
+## Links
+- [ ] Send a view link by SMS (Android and iOS) and by email (Gmail, Outlook, Proton). The link is not cut or wrapped, and it opens the sheet.
+- [ ] A view link's network response holds no phone or email, not merely hidden ones.
+- [ ] A privileged link shows contacts. The share dialog on a view link offers only the view link.
+- [ ] A revoked link and a used one-time link both show a clear "link no longer valid" page.
+- [ ] A sheet link is not indexed: `X-Robots-Tag: noindex` is present and `robots.txt` is served.
+
+## Print and PDF
+- [ ] Save as PDF from Chrome (Linux and Windows), Firefox, Android Chrome and iOS Safari. The page is A4, fonts are embedded, the logo is sharp, there is no browser header or footer, rows do not split across pages and table headers repeat.
+- [ ] Zoom a saved PDF to 400%. The text stays sharp.
+
+## Night shoot
+- [ ] Calls after midnight sort after the evening ones, and O/C rows sort last.
