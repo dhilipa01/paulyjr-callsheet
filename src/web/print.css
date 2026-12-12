@@ -128,11 +128,125 @@
       break-after: avoid;
     }
 
-    /* Contact reveals are gone, so the optional contact column has no content either. */
-    .people--contacts {
-      --extra: ;
+    /* A long table repeats its column header on every page it continues to, which needs real table display.
+       The grid and subgrid layout of the screen is replaced here; the cells keep their DOM order. */
+    .schedule__table {
+      display: table;
+      table-layout: fixed;
+      inline-size: 100%;
+      border-collapse: collapse;
     }
-    .people--contacts .people__row--head > :last-child {
+    .schedule__head {
+      display: table-header-group;
+    }
+    .schedule__what,
+    .schedule__who {
+      display: contents;
+    }
+    .schedule__row {
+      display: table-row;
+      padding: 0;
+      border: 0;
+      break-inside: avoid;
+    }
+    .schedule__head > *,
+    .schedule__row .schedule__cell {
+      display: table-cell;
+      grid-area: auto;
+      padding: var(--space-2) var(--space-3) var(--space-2) 0;
+      vertical-align: baseline;
+    }
+    .schedule__head > * {
+      border-block-end: 1px solid var(--ink-muted);
+      text-align: start;
+    }
+    .schedule__row .schedule__cell {
+      border-block-end: 1px solid var(--rule);
+    }
+    .schedule__label {
+      display: none;
+    }
+    .schedule__head > :nth-child(1) { inline-size: 15%; }
+    .schedule__head > :nth-child(2) { inline-size: 6%; }
+    .schedule__head > :nth-child(3) { inline-size: 9%; }
+    .schedule__head > :nth-child(5) { inline-size: 16%; }
+    .schedule__head > :nth-child(6) { inline-size: 22%; }
+
+    /* Talent, extras and crew: the same table display. Cells follow the header order in the DOM. */
+    .people {
+      display: table;
+      table-layout: auto;
+      inline-size: 100%;
+      border-collapse: collapse;
+    }
+    .people__head {
+      position: static;
+      display: table-header-group;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+    .people__body,
+    .crew__group {
+      position: static;
+      display: table-row-group;
+    }
+    .people .people__row,
+    .crew__dept {
+      display: table-row;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      break-inside: avoid;
+    }
+    .people .people__row > *,
+    .crew__dept-cell {
+      display: table-cell;
+      padding: var(--space-2) var(--space-3) var(--space-2) 0;
+      border-block-end: 1px solid var(--rule);
+      vertical-align: middle;
+      text-align: start;
+      overflow: visible;
+      grid-area: auto;
+    }
+    .people .people__row--head > * {
+      border-block-end: 1px solid var(--ink);
+      color: var(--ink-muted);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .people .te-phone-only,
+    .people .people__label {
+      display: none;
+    }
+    /* A department is one cell, which cannot span the columns or carry a full-width fill. The collapsed
+       row borders give it a full-width rule instead. */
+    .crew__dept,
+    .crew__dept-cell {
+      border-block-start: 2px solid var(--ink);
+      border-block-end: 1px solid var(--ink);
+    }
+    .crew__dept-cell {
+      padding: var(--space-2) 0 var(--space-1);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--text-xs);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .crew__dept-count {
+      margin-inline-start: var(--space-4);
+      color: var(--ink-muted);
+    }
+
+    /* Contact reveals are gone; the phone and email columns remain as plain text. */
+    .people .people__contact {
       display: none;
     }
 
