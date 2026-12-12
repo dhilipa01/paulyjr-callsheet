@@ -62,6 +62,11 @@
         { "id": "c-sec", "dept": "Locations & Transport", "position": "Security and crowd control", "name": "Biju T.", "call": { "k": "t", "m": 420 } },
         { "id": "c-snd", "dept": "Sound", "position": "Sound recordist", "name": "Remya Das", "call": { "k": "t", "m": 465 } }
       ],
+      "instructions": [
+        { "id": "i1", "dept": "Wardrobe", "notes": "Ashley: school-uniform look, rain cover on standby." },
+        { "id": "i2", "dept": "Locations & Transport", "notes": "Park on the roadside near the station. Keep the church steps clear for visitors between takes." },
+        { "id": "i3", "dept": "Props", "notes": "Hero car: red Ford Ikon (reported). Keep umbrella and tiffin box ready." }
+      ],
       "hidden": [],
       "draft": false
     },

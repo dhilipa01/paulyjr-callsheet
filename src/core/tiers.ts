@@ -12,6 +12,7 @@ function redact(doc: Doc): Doc {
   if (out.hidden.includes('schedule')) out.scenes = []
   if (out.hidden.includes('talent')) out.talent = []
   if (out.hidden.includes('extras')) out.extras = []
+  if (out.hidden.includes('instructions')) out.instructions = []
   // Hero crew stay: they appear in the sheet header.
   if (out.hidden.includes('crew')) out.crew = out.crew.filter((c) => c.hero === true)
   return out
