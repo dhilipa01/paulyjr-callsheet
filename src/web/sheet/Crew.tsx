@@ -11,6 +11,7 @@ import {
   TextField,
   TimeField,
   blankRow,
+  dragMoveAction,
   useEditor,
 } from '../editor'
 import type { EditorContextValue } from '../editor'
@@ -339,12 +340,21 @@ function CrewPerson({
     }
   }
   const remove = () => ed.dispatch({ type: 'removeRow', section: 'crew', id: person.id })
+  // A drag stays inside the department: the distance is measured in whole-list places so the row lands beside its neighbour.
+  const drag = (delta: number) => {
+    const target = siblings[index + delta]
+    if (!target) return
+    const all = ed.sheet.doc.crew
+    const places = all.findIndex((row) => row.id === target.id) - all.findIndex((row) => row.id === person.id)
+    ed.dispatch(dragMoveAction('crew', person.id, places))
+  }
   const tools = (
     <RowTools
       index={index}
       count={siblings.length}
       label={person.name || 'person'}
       onMove={move}
+      onDragMove={wide ? drag : undefined}
       onRemove={remove}
     />
   )

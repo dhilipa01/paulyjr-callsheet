@@ -138,6 +138,20 @@ describe('reduce', () => {
     valid(down)
   })
 
+  it('moveRow with a longer delta drops the row into that slot in one step', () => {
+    const sheet = makeSheet()
+    const ids = sheet.doc.crew.map((c) => c.id)
+    expect(ids.length).toBeGreaterThan(2)
+    const last = ids.length - 1
+    const toEnd = reduce(sheet, { type: 'moveRow', section: 'crew', id: ids[0]!, delta: last })
+    expect(toEnd.doc.crew.map((c) => c.id)).toEqual([...ids.slice(1), ids[0]!])
+    const toStart = reduce(sheet, { type: 'moveRow', section: 'crew', id: ids[last]!, delta: -last })
+    expect(toStart.doc.crew.map((c) => c.id)).toEqual([ids[last]!, ...ids.slice(0, last)])
+    expect(reduce(sheet, { type: 'moveRow', section: 'crew', id: ids[0]!, delta: ids.length })).toBe(sheet)
+    expect(reduce(sheet, { type: 'moveRow', section: 'crew', id: ids[0]!, delta: 0 })).toBe(sheet)
+    valid(toEnd)
+  })
+
   it('toggleHidden adds and removes the section', () => {
     const sheet = makeSheet()
     const on = reduce(sheet, { type: 'toggleHidden', section: 'extras' })

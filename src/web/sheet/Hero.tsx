@@ -8,7 +8,7 @@ import type { SectionProps } from './contract'
 import { HeroBadge } from './HeroBadge'
 import { telHref } from './links'
 import { longDate } from './titles'
-import { Weather } from './Weather'
+import { SunTimes, Weather } from './Weather'
 
 type DocPatch = Extract<EditAction, { type: 'setDoc' }>['patch']
 
@@ -195,6 +195,7 @@ export function Hero({ doc, contacts, hour12 }: SectionProps): JSX.Element {
           <p className="hero-block__date">{longDate(doc.date)}</p>
           <div className="hero-block__weather">
             <Weather doc={doc} />
+            <SunTimes doc={doc} hour12={hour12} />
           </div>
           <KeyTimesView doc={doc} hour12={hour12} />
         </div>
@@ -275,6 +276,7 @@ export function Hero({ doc, contacts, hour12 }: SectionProps): JSX.Element {
         </div>
         <div className="hero-block__weather">
           <Weather doc={doc} />
+          <SunTimes doc={doc} hour12={hour12} />
         </div>
         <KeyTimesEditor doc={doc} hour12={hour12} />
       </div>

@@ -178,11 +178,11 @@ describe('viewer state', () => {
     expect(shouldPoll(s, true)).toBe(true)
     expect(shouldPoll(s, false)).toBe(false)
     expect(viewerReducer(s, { type: 'result', result: { status: 'unchanged' } })).toBe(s)
-    const paused = viewerReducer(s, { type: 'failed', kind: 'network' })
-    expect(paused.status === 'ready' && paused.paused).toBe(true)
-    expect(shouldPoll(paused, true)).toBe(false)
-    const resumed = viewerReducer(paused, { type: 'retry' })
-    expect(shouldPoll(resumed, true)).toBe(true)
+    // A failed poll keeps the sheet and keeps polling (with backoff, see viewerState.test.ts).
+    const failed = viewerReducer(s, { type: 'failed', kind: 'network' })
+    expect(failed).toBe(s)
+    expect(shouldPoll(failed, true)).toBe(true)
+    expect(viewerReducer(s, { type: 'retry' })).toBe(s)
     expect(viewerReducer(s, { type: 'failed', kind: 'not_found' })).toEqual({ status: 'error', kind: 'not_found' })
     expect(viewerReducer({ status: 'loading' }, { type: 'failed', kind: 'unavailable' })).toEqual({ status: 'error', kind: 'unavailable' })
     expect(viewerReducer({ status: 'error', kind: 'unavailable' }, { type: 'retry' })).toEqual({ status: 'loading' })
@@ -199,7 +199,7 @@ describe('ViewerView', () => {
   const doc = sheet.doc
   const contactId = doc.crew[0]!.id
   const priv = { [contactId]: { phone: '+44 7700 900123', email: 'secret.person@example.com' } }
-  const ready = (tier: 'view' | 'priv' | 'edit', withPrivate: boolean): ViewerState => ({ status: 'ready', tier, rev: 1, doc, private: withPrivate ? priv : {}, paused: false })
+  const ready = (tier: 'view' | 'priv' | 'edit', withPrivate: boolean): ViewerState => ({ status: 'ready', tier, rev: 1, doc, private: withPrivate ? priv : {} })
 
   it('shows loading and error states in plain words', () => {
     expect(renderToStaticMarkup(<ViewerView state={{ status: 'loading' }} />)).toContain('Opening the call sheet...')

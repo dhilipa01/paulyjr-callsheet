@@ -167,6 +167,15 @@ describe('the editing hook and context', () => {
     renderToStaticMarkup(<Probe />)
     expect(seen).toBeNull()
   })
+  it('RowTools adds a labelled drag handle only when asked, keeping the buttons', () => {
+    const plain = renderToStaticMarkup(<RowTools index={1} count={3} label="Ann" onMove={noop} onRemove={noop} />)
+    expect(plain).not.toContain('Drag to reorder')
+    const html = renderToStaticMarkup(<RowTools index={1} count={3} label="Ann" onMove={noop} onRemove={noop} onDragMove={noop} />)
+    expect(html).toContain('aria-label="Drag to reorder Ann"')
+    expect(html).toContain('ed-drag')
+    expect(html).toContain('aria-label="Move Ann up"')
+    expect(html).toContain('aria-label="Move Ann down"')
+  })
   it('the provider supplies editing state', () => {
     let seen: ReturnType<typeof useEditor> = null
     const Probe = () => {

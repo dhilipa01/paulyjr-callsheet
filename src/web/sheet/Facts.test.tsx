@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { Doc } from '../../core/schema'
 import { EditorProvider } from '../editor'
 import { Location } from './Location'
-import { Weather } from './Weather'
+import { PlaceSearchPanel } from './PlaceSearch'
+import { SunTimes, Weather } from './Weather'
 import { sampleSheet } from './sample'
 
 const doc = sampleSheet.doc
@@ -104,5 +105,65 @@ describe('editing', () => {
     const html = edit(<Weather doc={{ ...doc, weather: undefined }} />)
     expect(html).toContain('Add weather')
     expect(html).not.toContain('Remove weather')
+  })
+
+  it('offers Search place in the location editor, closed until pressed', () => {
+    const html = edit(<Location doc={doc} hour12 />)
+    expect(html).toContain('Search place')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).not.toContain('Search for a place')
+  })
+  it('offers Fetch forecast only for a mapped location and a date in the window', () => {
+    const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10)
+    expect(edit(<Weather doc={{ ...doc, date: today }} />)).toContain('Fetch forecast')
+    expect(edit(<Weather doc={doc} />)).not.toContain('Fetch forecast')
+    expect(edit(<Weather doc={doc} />)).toContain('Forecasts cover today and the next nine days')
+    const bare = { ...doc, date: today, locations: doc.locations.map((l) => ({ ...l, lat: undefined, lon: undefined })) }
+    const html = edit(<Weather doc={bare} />)
+    expect(html).not.toContain('Fetch forecast')
+    expect(html).toContain('give a location a map position first')
+  })
+})
+
+describe('SunTimes', () => {
+  it('shows sunrise and sunset in the sheet clock setting', () => {
+    const h12 = renderToStaticMarkup(<SunTimes doc={doc} hour12 />)
+    expect(h12).toMatch(/Sunrise.*6:3\d AM/)
+    expect(h12).toMatch(/Sunset.*6:3\d PM/)
+    const h24 = renderToStaticMarkup(<SunTimes doc={doc} hour12={false} />)
+    expect(h24).toMatch(/06:3\d/)
+    expect(h24).toMatch(/18:3\d/)
+  })
+  it('is empty without a mapped location', () => {
+    const bare = { ...doc, locations: doc.locations.map((l) => ({ ...l, lat: undefined, lon: undefined })) }
+    expect(renderToStaticMarkup(<SunTimes doc={bare} hour12 />)).toBe('')
+  })
+})
+
+describe('PlaceSearchPanel', () => {
+  const render = (state: Parameters<typeof PlaceSearchPanel>[0]['state']) =>
+    renderToStaticMarkup(
+      <PlaceSearchPanel id="p" query="kochi" state={state} onQuery={() => undefined} onSearch={() => undefined} onPick={() => undefined} />,
+    )
+  it('labels the search box and has a Search button', () => {
+    const html = render({ s: 'idle' })
+    expect(html).toContain('>Search for a place</label>')
+    expect(html).toContain('>Search</button>')
+  })
+  it('lists results as radios with the attribution', () => {
+    const html = render({
+      s: 'results',
+      hits: [{ name: 'Fort Kochi', address: 'Fort Kochi, Kerala, India', lat: 9.9639, lon: 76.2427 }],
+      attribution: '© OpenStreetMap contributors',
+    })
+    expect(html).toContain('type="radio"')
+    expect(html).toContain('Fort Kochi, Kerala, India')
+    expect(html).toContain('© OpenStreetMap contributors')
+    expect(html).not.toContain('chevron')
+  })
+  it('words the loading, empty and error states', () => {
+    expect(render({ s: 'loading' })).toContain('Searching')
+    expect(render({ s: 'empty' })).toContain('No places found')
+    expect(render({ s: 'error', reason: 'unavailable' })).toContain('the sheet still saves')
   })
 })

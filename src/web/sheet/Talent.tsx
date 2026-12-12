@@ -5,6 +5,7 @@ import type { Doc } from '../../core/schema'
 import {
   AddRow,
   blankRow,
+  dragMoveAction,
   EditSheet,
   HiddenNotice,
   LIST_LIMITS,
@@ -341,6 +342,7 @@ function TalentEditor({ ed }: { ed: EditorContextValue }): JSX.Element {
                       count={talent.length}
                       label={person.name}
                       onMove={(delta) => move(person.id, delta)}
+                      onDragMove={(delta) => dispatch(dragMoveAction('talent', person.id, delta))}
                       onRemove={() => remove(person.id)}
                     />
                   </div>

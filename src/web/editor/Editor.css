@@ -338,4 +338,38 @@
   .crewed__bar .ed-field__control:focus-visible {
     border-color: var(--night-ink);
   }
+
+  /* Drag to reorder. The handle alone takes touch, so the rest of the page still scrolls. */
+  .ed-drag {
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    color: var(--ink-muted);
+  }
+  .ed-drag--active {
+    background: var(--day-bg);
+    cursor: grabbing;
+  }
+  .ed-row--dragging {
+    opacity: 0.5;
+  }
+  /* One line, moved with transform only, fixed to the viewport so it never changes the layout. */
+  .ed-dropline {
+    position: fixed;
+    inset-block-start: 0;
+    block-size: var(--space-1);
+    margin-block-start: calc(var(--space-1) / -2);
+    border-radius: var(--radius);
+    background: var(--ink);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .ed-dropline[data-still='true'] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ed-dropline {
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+  }
 }

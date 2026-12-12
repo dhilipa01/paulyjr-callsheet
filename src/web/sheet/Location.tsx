@@ -2,6 +2,7 @@ import { AddRow, LIST_LIMITS, RowTools, TextField, blankRow, useEditor } from ".
 import { directionsLink } from "./links";
 import type { SectionProps } from "./contract";
 import { DecimalField } from "./DecimalField";
+import { PlaceSearch } from "./PlaceSearch";
 
 function LocationEditor({ doc }: Pick<SectionProps, "doc">) {
   const ed = useEditor();
@@ -44,6 +45,10 @@ function LocationEditor({ doc }: Pick<SectionProps, "doc">) {
                 onRemove={() => dispatch({ type: "removeRow", section: "locations", id: loc.id })}
               />
             </div>
+            <PlaceSearch
+              initialQuery={loc.name}
+              onPick={(hit) => set({ name: hit.name, address: hit.address, lat: hit.lat, lon: hit.lon })}
+            />
             {text("address", "Address")}
             {text("landmark", "Landmark")}
             {text("parking", "Parking")}
@@ -68,7 +73,7 @@ function LocationEditor({ doc }: Pick<SectionProps, "doc">) {
                 onChange={(v) => set({ lon: v })}
               />
               <p className="location__opens">
-                Used for the Get directions button. Place search by name comes in a later stage.
+                Used for the Get directions button. Also used for the forecast and the sun times. Search place fills these in.
               </p>
             </fieldset>
           </div>

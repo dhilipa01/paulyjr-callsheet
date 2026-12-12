@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { projectSheet } from '../../core/tiers'
 import type { Sheet } from '../../core/schema'
 import { useEditor } from '../editor'
+import { Attachments } from './Attachments'
 import { Crew } from './Crew'
 import { Extras } from './Extras'
 import { Hero } from './Hero'
@@ -49,6 +50,7 @@ export function SheetPage({ sheet: given, options, toolbar }: Props) {
         <Extras {...section} />
         <Crew {...section} />
         <Instructions {...section} />
+        <Attachments doc={doc} />
       </main>
 
       <footer className="sheet__footer muted">

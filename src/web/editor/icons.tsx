@@ -62,3 +62,8 @@ export const UndoIcon = () => (
     <path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
   </Svg>
 )
+export const GripIcon = () => (
+  <Svg>
+    <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth="3" />
+  </Svg>
+)

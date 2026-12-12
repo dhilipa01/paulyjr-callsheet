@@ -1,4 +1,5 @@
 import './Editor.css'
+import { DragHandle } from './DragHandle'
 import { ArrowDownIcon, ArrowUpIcon, EyeIcon, EyeOffIcon, PlusIcon, TrashIcon } from './icons'
 
 export function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
@@ -16,13 +17,15 @@ type RowToolsProps = {
   onMove: (delta: -1 | 1) => void
   onRemove: () => void
   label: string
+  /** Adds a drag handle. Called with the signed distance to move; the row must carry the class `ed-row`. */
+  onDragMove?: (delta: number) => void
 }
 
 // Move buttons are the accessible alternative to dragging: they work with a keyboard, a switch and a screen reader.
-// Drag handles can be added later on top of the same `moveRow` action.
-export function RowTools({ index, count, onMove, onRemove, label }: RowToolsProps) {
+export function RowTools({ index, count, onMove, onRemove, label, onDragMove }: RowToolsProps) {
   return (
     <div className="ed-tools" role="group" aria-label={`Row tools for ${label}`}>
+      {onDragMove ? <DragHandle label={label} onDrop={onDragMove} onStep={onMove} index={index} count={count} /> : null}
       <button type="button" className="ed-btn ed-btn--icon" aria-label={`Move ${label} up`} disabled={index <= 0} onClick={() => onMove(-1)}>
         <ArrowUpIcon />
       </button>

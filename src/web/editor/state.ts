@@ -6,7 +6,7 @@ export type ListSection = 'keyTimes' | 'locations' | 'scenes' | 'talent' | 'extr
 export type Row<S extends ListSection> = Doc[S][number]
 
 type DocPatch = Partial<
-  Pick<Doc, 'title' | 'subtitle' | 'issuer' | 'date' | 'dayNo' | 'dayTotal' | 'generalCall' | 'note' | 'weather' | 'draft'>
+  Pick<Doc, 'title' | 'subtitle' | 'issuer' | 'date' | 'dayNo' | 'dayTotal' | 'generalCall' | 'note' | 'weather' | 'draft' | 'attachments'>
 >
 
 // Each list action is a union over the sections, so `section: 'talent'` types `row` and `patch` as talent.
@@ -16,7 +16,7 @@ export type EditAction =
   | { [S in ListSection]: { type: 'addRow'; section: S; row: Row<S> } }[ListSection]
   | { [S in ListSection]: { type: 'updateRow'; section: S; id: string; patch: Partial<Omit<Row<S>, 'id'>> } }[ListSection]
   | { type: 'removeRow'; section: ListSection; id: string }
-  | { type: 'moveRow'; section: ListSection; id: string; delta: -1 | 1 }
+  | { type: 'moveRow'; section: ListSection; id: string; delta: number }
   | { type: 'toggleHidden'; section: Section }
   | { type: 'setContact'; personId: string; contact: { phone?: string; email?: string } }
 
@@ -149,13 +149,16 @@ function removeRow(sheet: Sheet, section: ListSection, id: string): Sheet {
   return next
 }
 
-function moveRow(sheet: Sheet, section: ListSection, id: string, delta: -1 | 1): Sheet {
+// A delta of 1 or -1 swaps neighbours (the buttons); a larger one is a drag to another slot.
+function moveRow(sheet: Sheet, section: ListSection, id: string, delta: number): Sheet {
   const rows = rowsOf(sheet, section)
   const from = rows.findIndex((r) => r.id === id)
+  if (from < 0 || !Number.isInteger(delta) || delta === 0) return sheet
   const to = from + delta
-  if (from < 0 || to < 0 || to >= rows.length) return sheet
+  if (to < 0 || to >= rows.length) return sheet
   const copy = [...rows]
-  ;[copy[from], copy[to]] = [copy[to] as AnyRow, copy[from] as AnyRow]
+  const [moved] = copy.splice(from, 1)
+  copy.splice(to, 0, moved as AnyRow)
   return withRows(sheet, section, copy)
 }
 

@@ -1,6 +1,9 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AddRow, useEditor } from '../editor'
 import type { Doc } from '../../core/schema'
+import { sunTimes } from '../../core/sun'
+import { formatCall } from '../../core/time'
+import { fetchForecast, withinForecastWindow } from '../places/api'
 import type { SectionProps } from './contract'
 import { DecimalField } from './DecimalField'
 
@@ -65,7 +68,77 @@ function Symbol({ sym }: { sym: string }) {
 
 type WeatherValue = NonNullable<Doc['weather']>
 
-function WeatherEditor({ weather }: { weather: WeatherValue | undefined }) {
+// The first location with a map position stands for the day's weather and sun.
+function position(doc: Pick<Doc, 'locations'>): { lat: number; lon: number } | null {
+  for (const loc of doc.locations) if (loc.lat !== undefined && loc.lon !== undefined) return { lat: loc.lat, lon: loc.lon }
+  return null
+}
+
+type FetchState = { s: 'idle' } | { s: 'loading' } | { s: 'error'; reason: 'horizon' | 'unavailable' } | { s: 'done' }
+
+const FETCH_MESSAGES = {
+  horizon: 'No forecast for that date yet (Tbd). Forecasts cover about nine days. Enter the weather by hand.',
+  unavailable: 'The forecast service is not available right now (Tbd). Enter the weather by hand; the sheet still saves.',
+}
+
+function ForecastFetch({ doc }: { doc: Pick<Doc, 'date' | 'locations'> }) {
+  const ed = useEditor()
+  const [state, setState] = useState<FetchState>({ s: 'idle' })
+  const abort = useRef<AbortController | null>(null)
+  useEffect(() => () => abort.current?.abort(), [])
+  if (!ed) return null
+  const where = position(doc)
+  if (!where) {
+    return <p className="weather__hint">To fetch a forecast, give a location a map position first (Search place does this).</p>
+  }
+  if (!withinForecastWindow(doc.date)) {
+    return <p className="weather__hint">Forecasts cover today and the next nine days. Enter the weather by hand for this date.</p>
+  }
+  const run = async () => {
+    abort.current?.abort()
+    const ctl = new AbortController()
+    abort.current = ctl
+    setState({ s: 'loading' })
+    const out = await fetchForecast(where.lat, where.lon, doc.date, ctl.signal)
+    if (ctl.signal.aborted) return
+    if (!out.ok) return setState({ s: 'error', reason: out.reason })
+    const { hi, lo, sym, fetchedAt } = out.forecast
+    ed.dispatch({ type: 'setDoc', patch: { weather: { src: 'met', hi, lo, ...(sym ? { sym } : {}), fetchedAt } } })
+    setState({ s: 'done' })
+  }
+  return (
+    <div className="weather__fetch">
+      <button type="button" className="ed-btn" onClick={() => void run()} disabled={state.s === 'loading'}>
+        Fetch forecast
+      </button>
+      <div role="status" className="weather__hint">
+        {state.s === 'loading' ? <p>Fetching the forecast</p> : null}
+        {state.s === 'done' ? <p>Forecast filled in from MET Norway. Editing a figure marks it as entered by hand.</p> : null}
+        {state.s === 'error' ? <p className="weather__error">{FETCH_MESSAGES[state.reason]}</p> : null}
+      </div>
+    </div>
+  )
+}
+
+/** Sunrise and sunset at the first mapped location, in the sheet's 12 or 24 hour setting. */
+export function SunTimes({ doc, hour12 }: Pick<SectionProps, 'doc' | 'hour12'>) {
+  const where = position(doc)
+  const sun = where ? sunTimes(doc.date, where.lat, where.lon) : null
+  if (!sun) return null
+  const at = (m: number) => formatCall({ k: 't', m }, { hour12 })
+  return (
+    <p className="sun">
+      <span>
+        <span className="weather__word">Sunrise</span> <span className="time">{at(sun.sunrise)}</span>
+      </span>
+      <span>
+        <span className="weather__word">Sunset</span> <span className="time">{at(sun.sunset)}</span>
+      </span>
+    </p>
+  )
+}
+
+function WeatherEditor({ weather, doc }: { weather: WeatherValue | undefined; doc: Pick<Doc, 'date' | 'locations'> }) {
   const ed = useEditor()
   const selectId = useId()
   if (!ed) return null
@@ -74,6 +147,7 @@ function WeatherEditor({ weather }: { weather: WeatherValue | undefined }) {
     return (
       <div className="weather weather--edit no-print">
         <AddRow label="Add weather" onClick={() => dispatch({ type: 'setDoc', patch: { weather: { src: 'manual' } } })} />
+        <ForecastFetch doc={doc} />
       </div>
     )
   }
@@ -116,6 +190,7 @@ function WeatherEditor({ weather }: { weather: WeatherValue | undefined }) {
         </select>
       </div>
       <p className="weather__source">{SOURCES[weather.src]}</p>
+      <ForecastFetch doc={doc} />
       <button type="button" className="ed-btn" onClick={() => dispatch({ type: 'setDoc', patch: { weather: undefined } })}>
         Remove weather
       </button>
@@ -125,7 +200,7 @@ function WeatherEditor({ weather }: { weather: WeatherValue | undefined }) {
 
 export function Weather({ doc }: Pick<SectionProps, 'doc'>) {
   const ed = useEditor()
-  if (ed) return <WeatherEditor weather={doc.weather} />
+  if (ed) return <WeatherEditor weather={doc.weather} doc={doc} />
   const w = doc.weather
   if (!w) return null
   const label = w.sym ? LABELS[w.sym] : undefined
