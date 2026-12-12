@@ -25,7 +25,16 @@ O/C      -    Producers' set visit
 
 The sample is made up. The film, the cast and the location come from public sources, but the date, the times and every phone number and email are fictional. See [Sample data](#sample-data).
 
-> Status: stage 2. The app shell and the API health route are deployed at https://paulyjr-callsheet.vercel.app. The core rules (time model, sheet schema, who sees what) are written and tested. The call sheet screens are not built yet. See the [roadmap](docs/ROADMAP.md).
+> Status: stage 3. The sheet screens (everything a person sees when they open a link) are built and read from the sample sheet, on top of the tested core rules. Creating, editing, publishing and sharing a sheet are not built yet. See the [roadmap](docs/ROADMAP.md).
+
+<p align="center">
+  <img src="docs/media/stage-3-phone.png" alt="The sheet on a phone: a hexagon badge reading BKU, the title Bethlehem Kudumba Unit, the general call time 8:00 AM, and a timeline of the day with the first shot marked" width="300">
+  <img src="docs/media/stage-3-phone-crew.png" alt="The crew section on a phone: department bars with a chevron at the right end, the open Production group listing six people with call times and a Contact button each" width="300">
+</p>
+
+<p align="center">
+  <img src="docs/media/stage-3-desktop.png" alt="The sheet on a desktop: issuer, title and date across the top, key contacts on the left, the general call time in the centre, weather on the right, and the day timeline below" width="640">
+</p>
 
 ## Why
 
@@ -33,7 +42,7 @@ A call sheet tells everyone on a shoot where to be and when. It usually travels 
 
 ## Features
 
-Planned, by stage. Nothing below is built yet.
+Planned, by stage. The sheet screens are built (read-only, from the sample). Creating, editing, publishing, sharing and printing are not.
 
 - Shoot day set-up: date, location, general call and the key times (crew, talent, breakfast, lunch, wrap).
 - A schedule with scene, description, day or night, cast and location. A call time is a time of day or O/C (on call). Times after midnight on a night shoot sort after the evening ones.

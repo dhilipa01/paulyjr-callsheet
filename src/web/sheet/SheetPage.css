@@ -1,0 +1,185 @@
+@layer components {
+  .sheet {
+    inline-size: min(100% - 2 * var(--gutter), 72rem);
+    margin-inline: auto;
+    padding-block: var(--space-6) var(--space-12);
+    container-type: inline-size;
+  }
+
+  /* Phone: one centred column in reading order. From 48rem: three columns around the call time. */
+  .hero {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    text-align: center;
+    padding-block-end: var(--space-6);
+  }
+
+  .hero__issuer {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero__title {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+  }
+
+  .hero__title h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .hero__timeline {
+    inline-size: 100%;
+  }
+
+  /* An empty timeline (fewer than two key times) must leave no gap. */
+  .hero__timeline:empty {
+    display: none;
+  }
+
+  .hero__call-label {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero__call-time {
+    font-size: var(--text-3xl);
+    line-height: 1.1;
+  }
+
+  .hero__note {
+    max-inline-size: 36rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    font-size: var(--text-sm);
+  }
+
+  .hero__date {
+    font-weight: 700;
+  }
+
+  .hero__contacts {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+  }
+
+  .hero__contacts li {
+    display: grid;
+    justify-items: center;
+  }
+
+  .hero__contacts a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+  }
+
+  /* The weather block centres as one unit, with its text left-aligned beside the icon. */
+  .hero__weather .weather__main {
+    justify-content: center;
+  }
+  .hero__weather .weather__main > div {
+    text-align: start;
+  }
+
+  .sheet__footer {
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--rule);
+    font-size: var(--text-sm);
+  }
+
+  @container (min-width: 48rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas:
+        'issuer title day'
+        'contacts call weather'
+        'contacts note weather'
+        'timeline timeline timeline';
+      align-items: start;
+    }
+    .hero__issuer {
+      grid-area: issuer;
+      justify-self: start;
+    }
+    .hero__title {
+      grid-area: title;
+    }
+    .hero__day {
+      grid-area: day;
+      justify-self: end;
+      text-align: end;
+    }
+    .hero__call {
+      grid-area: call;
+    }
+    .hero__note {
+      grid-area: note;
+    }
+    .hero__timeline {
+      grid-area: timeline;
+    }
+    .hero__weather {
+      grid-area: weather;
+      justify-self: end;
+      text-align: end;
+    }
+    .hero__contacts {
+      grid-area: contacts;
+      justify-self: start;
+      justify-items: start;
+      text-align: start;
+    }
+    .hero__contacts li {
+      justify-items: start;
+    }
+    .hero__weather .weather__main {
+      justify-content: flex-end;
+    }
+  }
+
+  /* The experiment bar, shown only with ?lab=1. */
+  .lab {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    padding: var(--space-3) var(--gutter);
+    border-block-end: 1px solid var(--rule);
+    background: var(--attention-bg);
+    font-size: var(--text-sm);
+  }
+
+  .lab__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .lab a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    text-decoration: none;
+  }
+
+  .lab a[aria-current='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+  }
+}

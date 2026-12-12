@@ -1,4 +1,7 @@
-@layer reset, tokens, base;
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+
+@layer reset, tokens, base, components, print;
 
 @layer reset {
   *,
@@ -8,27 +11,100 @@
   }
   body,
   h1,
-  p {
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure {
     margin: 0;
+  }
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  svg,
+  img {
+    display: block;
+    max-inline-size: 100%;
+  }
+  table {
+    border-collapse: collapse;
   }
 }
 
 @layer tokens {
   :root {
-    --space-1: 0.5rem;
-    --space-2: 1rem;
-    --space-3: 1.5rem;
+    /* Spacing steps: only these are used. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+
+    /* Type scale: 12 14 16 18 24 32 48. */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 2rem;
+    --text-3xl: 3rem;
+
+    --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+    --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+
     --gutter: clamp(1rem, 4vw, 2rem);
+    --radius: 0.25rem;
+    --tap: 2.75rem; /* 44 px minimum touch target */
+
+    /* Motion: each has one job, see docs/DESIGN.md. */
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 320ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Structure. */
     --ink: #14213d;
     --ink-muted: #3a4a66;
     --paper: #fbfaf7;
+    --paper-raised: #ffffff;
+    --rule: #d9dde6;
+    /* Semantic colours: night scene, attention (next row, a change), alert (draft). */
+    --night-bg: #14213d;
+    --night-ink: #ffffff;
+    --day-bg: #e7ecf5;
+    --attention-bg: #fff3d6;
+    --attention-rule: #b7791f;
+    --alert: #b3261e;
+    --focus: #14213d;
+
     color-scheme: light dark;
   }
+
   @media (prefers-color-scheme: dark) {
     :root {
       --ink: #eef1f7;
-      --ink-muted: #aab4c8;
+      --ink-muted: #b7c1d6;
       --paper: #0e1626;
+      --paper-raised: #162036;
+      --rule: #2a3550;
+      --night-bg: #2b3a63;
+      --night-ink: #ffffff;
+      --day-bg: #1f2b47;
+      --attention-bg: #3a2f10;
+      --attention-rule: #e0a63a;
+      --alert: #ff8a80;
+      --focus: #eef1f7;
     }
   }
 }
@@ -38,21 +114,150 @@
     min-block-size: 100dvh;
     background: var(--paper);
     color: var(--ink);
-    font-family: system-ui, sans-serif;
+    font-family: var(--font-text);
+    font-size: var(--text-md);
     line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
   }
-  .shell {
-    inline-size: min(100% - 2 * var(--gutter), 40rem);
-    margin-inline: auto;
-    padding-block: var(--space-3);
-    display: grid;
-    gap: var(--space-2);
-  }
-  h1 {
+
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
-    font-weight: 600;
+    line-height: 1.2;
   }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  .page {
+    inline-size: min(100% - 2 * var(--gutter), 72rem);
+    margin-inline: auto;
+  }
+
   .muted {
     color: var(--ink-muted);
+  }
+
+  /* Times and phone numbers: aligned digits. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Shared by every sheet section. Each section's own rules live beside its component. */
+  .sheet-section {
+    container-type: inline-size;
+    margin-block-start: var(--space-8);
+  }
+
+  .sheet-section__title {
+    margin-block-end: var(--space-3);
+    padding-block-end: var(--space-2);
+    border-block-end: 2px solid var(--ink);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Every displayed time carries this class: a monospace face, so times line up like a printed schedule. */
+  .time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Chips: colour is meaning. Night is a night scene, oc is on call. */
+  .chip {
+    display: inline-block;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.75;
+    white-space: nowrap;
+  }
+  .chip--day {
+    border-color: transparent;
+    background: var(--day-bg);
+  }
+  .chip--night {
+    border-color: transparent;
+    background: var(--night-bg);
+    color: var(--night-ink);
+  }
+  .chip--oc {
+    border-color: currentColor;
+    background: transparent;
+  }
+
+  /* A labelled action: a link or button that is at least 44 px tall. */
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--tap);
+    min-inline-size: var(--tap);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    background: transparent;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+  .action:hover {
+    background: var(--day-bg);
+  }
+}
+
+@layer print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  @media print {
+    :root {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
   }
 }

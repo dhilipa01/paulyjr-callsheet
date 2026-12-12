@@ -1,0 +1,43 @@
+@layer components {
+  /* Fixed and behind the content; it repeats on every printed page where the browser repeats fixed boxes. */
+  .watermark {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .watermark--brand {
+    color: var(--ink);
+    opacity: 0.06;
+  }
+
+  .watermark--draft {
+    display: grid;
+    place-items: center;
+    color: var(--alert);
+    opacity: 0.08;
+  }
+
+  .watermark--draft span {
+    font-size: min(28vw, calc(var(--text-3xl) * 5));
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    transform: rotate(-30deg);
+    user-select: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .watermark--brand {
+      opacity: 0.08;
+    }
+  }
+}
+
+@layer print {
+  .watermark {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
