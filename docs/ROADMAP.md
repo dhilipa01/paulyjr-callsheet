@@ -28,7 +28,7 @@ The project is built in stages. Each stage is a branch merged into `main` and ma
 - Live updates start as polling of the sheet revision. A Supabase Broadcast ping that carries no data follows if time allows.
 - The sample sheet is mock data.
 - Stack: Vite, React and TypeScript for the app, and Hono for the API as one Vercel function behind `/api/*`. The share token sits after the `#`, so the sheet page has to render in the browser.
-- The server reaches Postgres through the Supabase transaction pooler with the `postgres` package. The Supabase Data API is to be switched off (see `docs/SETUP.md`), so that no REST surface exists.
+- The server reaches Postgres through the Supabase transaction pooler with the `postgres` package. The Supabase Data API is switched off, so no REST surface exists (see `docs/SETUP.md`).
 
 ## Open
 
