@@ -1,0 +1,89 @@
+@layer components {
+  .location__block + .location__block {
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--rule);
+  }
+  .location__name {
+    margin-block-end: var(--space-3);
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  .location__facts {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .location__facts dt {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+  .location__facts dd {
+    overflow-wrap: anywhere;
+  }
+  .location__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-4);
+  }
+  .location__credit {
+    margin-block-start: var(--space-2);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  .key-times__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .key-times__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .key-times__item dt {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+  .key-times__item dd {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  @container (min-width: 48rem) {
+    .key-times__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .weather__main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .weather__icon {
+    flex: none;
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    color: var(--ink);
+  }
+  .weather__label {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+  .weather__temps {
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+  .weather__word {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 400;
+  }
+  .weather__source {
+    margin-block-start: var(--space-1);
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+}
