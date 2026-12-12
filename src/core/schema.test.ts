@@ -78,6 +78,21 @@ describe('sheet schema', () => {
     expectRejected(variant((s) => (s.doc.title = long)), 'doc.title', long)
   })
 
+  it('accepts and validates special instructions', () => {
+    expect(parseSheet(variant((s) => (s.doc.hidden = ['instructions']))).ok).toBe(true)
+    expectRejected(variant((s) => (s.doc.instructions[0].notes = 'x'.repeat(501))), 'doc.instructions.0.notes')
+    expectRejected(variant((s) => (s.doc.instructions[0].dept = '')), 'doc.instructions.0.dept')
+    expectRejected(variant((s) => (s.doc.instructions[1].id = 'i1')), 'doc.instructions.1.id')
+    expectRejected(variant((s) => (s.doc.instructions[0].extra = 1)), 'doc.instructions.0')
+    expectRejected(
+      variant((s) => {
+        s.doc.instructions = Array.from({ length: 41 }, (_, n) => ({ id: `n${n}`, dept: 'D', notes: 'N' }))
+      }),
+      'doc.instructions',
+    )
+    expectRejected(variant((s) => delete s.doc.instructions), 'doc.instructions')
+  })
+
   it('rejects duplicate hidden entries', () => {
     expectRejected(variant((s) => (s.doc.hidden = ['crew', 'crew'])), 'doc.hidden.1')
   })

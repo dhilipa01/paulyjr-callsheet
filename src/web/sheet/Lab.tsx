@@ -27,8 +27,17 @@ export function Lab({
       label: 'Link',
       current: options.tier,
       values: [
-        { value: 'view', label: 'View' },
         { value: 'priv', label: 'Privileged' },
+        { value: 'view', label: 'View' },
+      ],
+    },
+    {
+      key: 'edit',
+      label: 'Mode',
+      current: params.get('edit') === '1' ? '1' : '0',
+      values: [
+        { value: '0', label: 'Reading' },
+        { value: '1', label: 'Editing' },
       ],
     },
     {

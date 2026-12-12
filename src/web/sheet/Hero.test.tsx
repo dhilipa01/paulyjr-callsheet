@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { Doc } from '../../core/schema'
-import { DayTimeline } from './DayTimeline'
+import { EditorProvider } from '../editor'
+import { Hero } from './Hero'
 import { HeroBadge } from './HeroBadge'
 import { Watermark } from './Watermark'
 import { sampleSheet } from './sample'
@@ -29,54 +29,6 @@ describe('HeroBadge', () => {
   })
 })
 
-describe('DayTimeline', () => {
-  const withTimes = (keyTimes: Doc['keyTimes']): Doc => ({ ...doc, keyTimes })
-
-  it('is empty with fewer than two real times', () => {
-    const one = doc.keyTimes.slice(0, 1)
-    const odd: Doc['keyTimes'] = [
-      ...one,
-      { id: 'x1', label: 'Later', call: { k: 'oc' } },
-      { id: 'x2', label: 'None', call: { k: '-' } },
-    ]
-    expect(renderToStaticMarkup(<DayTimeline doc={withTimes(odd)} hour12 />)).toBe('')
-  })
-  it('lists every time in order for screen readers, with the visual part hidden', () => {
-    const html = renderToStaticMarkup(<DayTimeline doc={doc} hour12 />)
-    const list = /<ol class="sr-only">(.*)<\/ol>/.exec(html)?.[1] ?? ''
-    const items = [...list.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1])
-    expect(items).toEqual([
-      'Crew call: 7:30 AM',
-      'Breakfast: 7:45 AM',
-      'Talent call: 8:30 AM',
-      'First shot: 9:00 AM',
-      'Lunch: 1:00 PM',
-      'Est. wrap: 5:30 PM',
-    ])
-    expect(html).toContain('class="daytl" style="--above:')
-    expect(html).toMatch(/class="daytl"[^>]*aria-hidden="true"/)
-  })
-  it('sorts times that arrive out of order', () => {
-    const reversed = withTimes([...doc.keyTimes].reverse())
-    const html = renderToStaticMarkup(<DayTimeline doc={reversed} hour12 />)
-    expect(html.indexOf('Crew call: ')).toBeLessThan(html.indexOf('Est. wrap: '))
-  })
-  it('respects hour12', () => {
-    const html = renderToStaticMarkup(<DayTimeline doc={doc} hour12={false} />)
-    expect(html).toContain('Lunch: 13:00')
-    expect(html).not.toContain('PM')
-  })
-  it('emphasises the first shot only', () => {
-    const html = renderToStaticMarkup(<DayTimeline doc={doc} hour12 />)
-    expect(html.match(/daytl__tick--key/g)).toHaveLength(1)
-  })
-  it('never lets two labels in a lane share space', () => {
-    const html = renderToStaticMarkup(<DayTimeline doc={doc} hour12 />)
-    expect(html.match(/daytl__tick--above/g)?.length).toBeGreaterThan(0)
-    expect(html.match(/daytl__tick--below/g)?.length).toBeGreaterThan(0)
-  })
-})
-
 describe('Watermark', () => {
   it('renders the brand and both layers hidden from assistive technology', () => {
     const html = renderToStaticMarkup(<Watermark brand="PaulyJr" draft />)
@@ -100,5 +52,44 @@ describe('Watermark', () => {
   it('uses a valid pattern id', () => {
     const html = renderToStaticMarkup(<Watermark brand="B" draft={false} />)
     expect(html).toMatch(/<pattern id="wm-[A-Za-z0-9_-]+"/)
+  })
+})
+
+describe('Hero', () => {
+  const crew = doc.crew.find((p) => p.hero === true)
+  const contacts = { [crew?.id ?? 'none']: { phone: '+44 7700 900123' } }
+
+  it('shows the general call, date, day count and key times in time order', () => {
+    const h12 = renderToStaticMarkup(<Hero doc={doc} hour12 />)
+    expect(h12).toContain('<header class="hero-block">')
+    expect(h12).toContain('General call')
+    expect(h12).toContain('Day ')
+    expect(h12.indexOf('Crew call')).toBeLessThan(h12.indexOf('Est. wrap'))
+    expect(h12).toContain('7:30 AM')
+    expect(h12).toContain('5:30 PM')
+    const h24 = renderToStaticMarkup(<Hero doc={doc} hour12={false} />)
+    expect(h24).toContain('07:30')
+    expect(h24).toContain('17:30')
+  })
+  it('links the phone of a key contact only when contacts are passed', () => {
+    expect(renderToStaticMarkup(<Hero doc={doc} contacts={contacts} hour12 />)).toContain('href="tel:')
+    expect(renderToStaticMarkup(<Hero doc={doc} hour12 />)).not.toContain('tel:')
+  })
+  it('has no editing chrome when read-only', () => {
+    expect(renderToStaticMarkup(<Hero doc={doc} hour12 />)).not.toContain('no-print')
+  })
+  it('edits every hero field inline', () => {
+    const html = renderToStaticMarkup(
+      <EditorProvider initial={sampleSheet} hour12 editing>
+        <Hero doc={doc} hour12 />
+      </EditorProvider>,
+    )
+    expect(html).toContain('type="date"')
+    expect(html).toContain(`value="${doc.date}"`)
+    expect(html).toContain('>Production company, also the watermark</label>')
+    expect(html).toContain('>Title</label>')
+    expect(html).toContain('>Note for everyone</label>')
+    expect(html).toContain('Add time')
+    expect(html).toContain('Sheet settings')
   })
 })

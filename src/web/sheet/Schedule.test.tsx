@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Schedule } from "./Schedule";
+import { EditorProvider } from "../editor";
 import { sampleSheet } from "./sample";
 
 const doc = sampleSheet.doc;
@@ -92,5 +93,62 @@ describe("Schedule", () => {
 
   it("renders nothing when there are no scenes", () => {
     expect(render({ ...doc, scenes: [] }, true)).toBe("");
+  });
+});
+
+describe("Schedule in editing mode", () => {
+  const editHtml = (sheet = sampleSheet) =>
+    renderToStaticMarkup(
+      <EditorProvider initial={sheet} hour12 editing>
+        <Schedule doc={sheet.doc} hour12 />
+      </EditorProvider>,
+    );
+
+  it("gives every row a time button and the three add buttons", () => {
+    const html = editHtml();
+    expect((html.match(/class="ed-time"/g) ?? []).length).toBe(
+      doc.scenes.length,
+    );
+    expect(html).toContain("Add scene");
+    expect(html).toContain("Add note");
+    expect(html).toContain("Add company move");
+    expect(html).toContain("no-print");
+  });
+
+  it("counts scenes only, not notes or moves", () => {
+    const scenes = doc.scenes.filter((s) => s.kind === "scene").length;
+    expect(scenes).toBeLessThan(doc.scenes.length);
+    expect(editHtml()).toContain(`(${scenes} total)`);
+  });
+
+  it("offers an Edit button per row on phones", () => {
+    expect(editHtml()).toContain("schedule__editbtn");
+    expect(editHtml()).toContain('aria-label="Edit scene 31B');
+  });
+
+  it("has no move buttons because order follows call time", () => {
+    expect(editHtml()).not.toContain("Move scene");
+  });
+
+  it("shows the hidden notice and dims the rows when the schedule is hidden", () => {
+    const hidden = {
+      ...sampleSheet,
+      doc: { ...sampleSheet.doc, hidden: ["schedule" as const] },
+    };
+    const html = editHtml(hidden);
+    expect(html).toContain("Schedule will be hidden on this call sheet.");
+    expect(html).toContain("schedule__dim");
+    expect(editHtml()).not.toContain("will be hidden");
+  });
+
+  it("keeps the rows in call order", () => {
+    const html = editHtml();
+    const at = (t: string) => html.indexOf(t);
+    expect(at("Equipment load-in")).toBeLessThan(at("EXT. CHURCH STEPS"));
+    expect(at("Lunch")).toBeLessThan(at("Wrap and clear"));
+  });
+
+  it("is untouched outside an editor", () => {
+    expect(render(doc, true)).not.toContain("ed-time");
   });
 });

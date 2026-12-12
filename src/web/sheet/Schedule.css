@@ -37,7 +37,7 @@
 
   /* Phones: a thin rail down the start edge with a dot per entry. The first line holds the
      time, scene number and Day/Night chip; the description follows on its own line. */
-  @container (max-width: 47.99rem) {
+  @container (max-width: 39.99rem) {
     .schedule__table {
       margin-inline-start: var(--space-2);
     }
@@ -117,8 +117,8 @@
     }
   }
 
-  /* From 48rem it is one strict table. */
-  @container (min-width: 48rem) {
+  /* From 40rem it is one strict table. */
+  @container (min-width: 40rem) {
     .schedule__table {
       grid-template-columns:
         calc(var(--space-12) * 2 + var(--space-4)) var(--space-12) minmax(0, 3fr) auto minmax(0, 1fr)
@@ -206,6 +206,117 @@
 
     .schedule__time {
       text-align: start;
+    }
+  }
+
+  /* Editing. Wide containers show the inline fields, phones keep the read-only rail plus an Edit button. */
+  .schedule__dim {
+    opacity: 0.5;
+  }
+
+  .schedule__wide,
+  .schedule__editbtn {
+    display: none;
+  }
+
+  .schedule__editbtn {
+    margin-block-start: var(--space-1);
+  }
+
+  .schedule__kind {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-end: var(--space-2);
+  }
+
+  .schedule__castbtn {
+    justify-content: flex-start;
+    inline-size: 100%;
+    padding-block: var(--space-1);
+    font-weight: 400;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .schedule__select {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .schedule__fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .schedule__fieldset legend,
+  .ed-editsheet .schedule__select > .sr-only,
+  .ed-editsheet .ed-field > .sr-only {
+    position: static;
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .schedule__nocast,
+  .schedule__limit {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .schedule__adds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+  }
+
+  @container (max-width: 39.99rem) {
+    .schedule__editbtn {
+      display: inline-flex;
+    }
+  }
+
+  @container (min-width: 40rem) {
+    .schedule--edit .schedule__table {
+      grid-template-columns:
+        calc(var(--space-12) * 2 + var(--space-8)) var(--space-12) minmax(0, 3fr) auto minmax(0, 1fr)
+        minmax(0, 2fr) auto;
+    }
+
+    .schedule__phone {
+      display: none;
+    }
+
+    .schedule__wide {
+      display: contents;
+    }
+
+    .schedule--edit .schedule__row {
+      align-items: center;
+    }
+
+    .schedule__head > :nth-child(7),
+    .schedule__tools {
+      grid-column: 7;
+    }
+
+    .schedule__wide .schedule__desc {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  /* A printed sheet shows the read-only cells, whichever width it is laid out at. */
+  @media print {
+    .schedule__phone {
+      display: contents;
     }
   }
 }

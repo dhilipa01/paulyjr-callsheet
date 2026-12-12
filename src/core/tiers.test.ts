@@ -71,6 +71,15 @@ describe('projectSheet', () => {
     expect(priv.private['c-dir']).toBeDefined()
   })
 
+  it('empties hidden instructions for view and priv but not edit', () => {
+    const sheet = structuredClone(seed)
+    sheet.doc.hidden = ['instructions']
+    expect(seed.doc.instructions.length).toBeGreaterThan(0)
+    expect(projectSheet(sheet, 'view').doc.instructions).toEqual([])
+    expect(projectSheet(sheet, 'priv').doc.instructions).toEqual([])
+    expect(projectSheet(sheet, 'edit').doc.instructions).toEqual(seed.doc.instructions)
+  })
+
   it('does not mutate its input', () => {
     const input = hiddenVariant()
     const before = structuredClone(input)

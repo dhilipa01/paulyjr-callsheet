@@ -1,5 +1,5 @@
 @layer components {
-  /* Talent, Extras and Crew share one shape: cards below 48rem, a subgrid table from 48rem. */
+  /* Talent, Extras and Crew share one shape: cards below 40rem, a subgrid table from 40rem. */
   .people {
     --time-col: calc(var(--space-12) * 2);
     --contact-col: calc(var(--space-12) * 2);
@@ -298,7 +298,7 @@
   }
 
   /* Wide: the table defines its columns once; the head, body, department and row wrappers use subgrid. */
-  @container (min-width: 48rem) {
+  @container (min-width: 40rem) {
     .sheet-section .people {
       grid-template-columns: var(--cols) var(--extra,);
       column-gap: var(--space-4);

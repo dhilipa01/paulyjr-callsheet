@@ -16,7 +16,11 @@ Rows sort by kind first (times, then O/C, then none) and then by `m`. The AM/PM 
 
 A sheet is two JSON objects in one row of `sheets`.
 
-`doc` is the public content: `title`, `subtitle`, `issuer`, `date` (ISO `YYYY-MM-DD`), `dayNo`, `dayTotal`, `generalCall`, `note`, `weather`, `keyTimes`, `locations`, `scenes`, `talent`, `extras`, `crew`, `hidden` (sections left out of the output), `draft` and `mock`. `examples/seed.json` shows every field.
+`doc` is the public content: `title`, `subtitle`, `issuer`, `date` (ISO `YYYY-MM-DD`), `dayNo`, `dayTotal`, `generalCall`, `note`, `weather`, `keyTimes`, `locations`, `scenes`, `talent`, `extras`, `crew`, `instructions`, `hidden` (sections left out of the output), `draft` and `mock`. `examples/seed.json` shows every field.
+
+`instructions` is the Special Instructions table: up to 40 rows of `{ id, dept, notes }`, with `dept` 1 to 120 characters, `notes` 1 to 500 characters and ids unique within the list. `hidden` may name `schedule`, `talent`, `extras`, `crew` or `instructions`; the `view` and `priv` projections empty a hidden section (hero crew stay), while `edit` keeps everything.
+
+`src/core/totals.ts` holds pure helpers: `totalExtras(doc)` sums extras quantities, `countOf(doc, section)` counts rows (for `scenes`, only rows of kind `scene`), and `crewByDepartment(doc)` groups crew by department in order of first appearance.
 
 `private` maps a person's id to `{ "phone", "email" }`. A person is a talent or crew row. Only the privileged and edit links ever read it.
 

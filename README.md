@@ -25,15 +25,23 @@ O/C      -    Producers' set visit
 
 The sample is made up. The film, the cast and the location come from public sources, but the date, the times and every phone number and email are fictional. See [Sample data](#sample-data).
 
-> Status: stage 3. The sheet screens (everything a person sees when they open a link) are built and read from the sample sheet, on top of the tested core rules. Creating, editing, publishing and sharing a sheet are not built yet. See the [roadmap](docs/ROADMAP.md).
+> Status: stage 4. The sheet is editable, prints to A4 and can be published and shared as view, privileged and edit links. Weather lookup, place search and the share image are still to do. See the [roadmap](docs/ROADMAP.md).
 
 <p align="center">
-  <img src="docs/media/stage-3-phone.png" alt="The sheet on a phone: a hexagon badge reading BKU, the title Bethlehem Kudumba Unit, the general call time 8:00 AM, and a timeline of the day with the first shot marked" width="300">
-  <img src="docs/media/stage-3-phone-crew.png" alt="The crew section on a phone: department bars with a chevron at the right end, the open Production group listing six people with call times and a Contact button each" width="300">
+  <img src="docs/media/app-phone.png" alt="The sheet on a phone: Edit sheet, Print or save as PDF and Share buttons, a hexagon badge reading BKU, the title Bethlehem Kudumba Unit, the general call time 8:00 AM and the key times" width="300">
+  <img src="docs/media/app-phone-crew.png" alt="The crew section on a phone: department bars with a chevron at the right end and the people in each department with call times" width="300">
 </p>
 
 <p align="center">
-  <img src="docs/media/stage-3-desktop.png" alt="The sheet on a desktop: issuer, title and date across the top, key contacts on the left, the general call time in the centre, weather on the right, and the day timeline below" width="640">
+  <img src="docs/media/app-desktop.png" alt="The sheet on a desktop: issuer and key contacts on the left, title and general call in the centre, weather and key times on the right, then location and schedule below" width="640">
+</p>
+
+<p align="center">
+  <img src="docs/media/app-edit-desktop.png" alt="The same sheet in edit mode: every field is a labelled box, and each key time has a time button with move and remove tools on the same line" width="640">
+</p>
+
+<p align="center">
+  <img src="docs/media/print-three-pages.png" alt="The busy sample printed to A4: three pages with the PaulyJr watermark on each and page breaks between schedule rows" width="640">
 </p>
 
 ## Why
@@ -42,18 +50,22 @@ A call sheet tells everyone on a shoot where to be and when. It usually travels 
 
 ## Features
 
-Planned, by stage. The sheet screens are built (read-only, from the sample). Creating, editing, publishing, sharing and printing are not.
+Built:
 
-- Shoot day set-up: date, location, general call and the key times (crew, talent, breakfast, lunch, wrap).
-- A schedule with scene, description, day or night, cast and location. A call time is a time of day or O/C (on call). Times after midnight on a night shoot sort after the evening ones.
-- Talent with pick-up, call and on-set times, extras with a quantity, and crew grouped by department.
-- Phones and emails are private fields. They are never in the data a plain view link receives.
-- Three kinds of link: view, privileged view (sees contacts) and edit. A link can be revoked, limited to one use or given an expiry.
-- Saved in the browser while you work. No account and no sign-in.
-- Print layout for A4 with page breaks, saved as PDF from the print dialog.
-- Place search from OpenStreetMap,[^nominatim] a forecast from MET Norway[^met] and sunrise and sunset worked out on the device.
-- Share by SMS, email, WhatsApp or as copied text.
-- Updates reach open sheets without a reload.[^realtime]
+- Edit everything in the browser: title, key times, locations, schedule, talent, extras, crew and department notes. Every time is a button that opens an hour, minute and AM/PM picker with Next day, No call and On call. Changes are saved in the browser as you work, with undo.
+- A schedule with scene, description, day or night, cast and location. A call time is a time of day or O/C (on call). Rows stay in time order, and times after midnight on a night shoot sort after the evening ones.
+- Talent with pick-up, call and on-set times, extras with a quantity and a total, and crew grouped by department. Any section can be hidden from the sheet.
+- Phones and emails are private fields. They are never in the data a view link receives.
+- Print or save as PDF on A4, with page breaks between rows and the PaulyJr watermark on every page.
+- Share a sheet as a view, privileged or edit link, or send it by SMS, email, WhatsApp or copied text. A link can be revoked, limited to one use or given an expiry.
+- One Get directions button: Apple Maps on Safari, Google Maps elsewhere.
+- No account and no sign-in.
+
+Still to do:
+
+- Place search from OpenStreetMap[^nominatim] and a forecast from MET Norway,[^met] with sunrise and sunset worked out on the device. Weather is entered by hand for now.
+- Repeated table headers on printed pages, drag to reorder, file attachments and a share image.
+- Updates reaching open sheets without a reload.[^realtime] Open sheets poll for now.
 
 ## How sharing works
 
@@ -80,7 +92,7 @@ A person who holds a view link can only share that view link, because the server
 
 ## Development
 
-Node 22 or newer is required (see `.nvmrc`). Copy `.env.example` to `.env`, set `DATABASE_URL`, then:
+Node 22 is required (see `.nvmrc`). Copy `.env.example` to `.env`, set `DATABASE_URL`, then:
 
 ```bash
 npm install

@@ -1,0 +1,42 @@
+@layer components {
+  .sheet-bar {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .sheet-bar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .sheet-bar__name {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .sheet-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .sheet-bar__actions > * {
+    min-block-size: var(--tap);
+  }
+
+  .sheet-bar__actions .action[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .sheet-bar__hint {
+    font-size: var(--text-sm);
+  }
+}

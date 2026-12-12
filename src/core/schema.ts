@@ -20,7 +20,7 @@ const dateSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine(isRealDate, { message: 'Not a real calendar date' })
 
-export const sectionSchema = z.enum(['schedule', 'talent', 'extras', 'crew'])
+export const sectionSchema = z.enum(['schedule', 'talent', 'extras', 'crew', 'instructions'])
 export type Section = z.infer<typeof sectionSchema>
 
 const weatherSchema = z.strictObject({
@@ -86,6 +86,12 @@ const crewSchema = z.strictObject({
   hero: z.boolean().optional(),
 })
 
+const instructionSchema = z.strictObject({
+  id: idSchema,
+  dept: z.string().min(1).max(120),
+  notes: z.string().min(1).max(500),
+})
+
 export const docSchema = z
   .strictObject({
     v: z.literal(1),
@@ -105,7 +111,8 @@ export const docSchema = z
     talent: z.array(talentSchema).max(200),
     extras: z.array(extraSchema).max(100),
     crew: z.array(crewSchema).max(400),
-    hidden: z.array(sectionSchema).max(4),
+    instructions: z.array(instructionSchema).max(40),
+    hidden: z.array(sectionSchema).max(5),
     draft: z.boolean(),
   })
   .superRefine((doc, ctx) => {
@@ -114,7 +121,7 @@ export const docSchema = z
 
     if (doc.dayNo > doc.dayTotal) issue(['dayNo'], 'dayNo cannot exceed dayTotal')
 
-    const unique = (key: 'keyTimes' | 'locations' | 'scenes' | 'talent' | 'extras' | 'crew') => {
+    const unique = (key: 'keyTimes' | 'locations' | 'scenes' | 'talent' | 'extras' | 'crew' | 'instructions') => {
       const seen = new Set<string>()
       doc[key].forEach((row, i) => {
         if (seen.has(row.id)) issue([key, i, 'id'], 'Duplicate id')
@@ -127,6 +134,7 @@ export const docSchema = z
     unique('talent')
     unique('extras')
     unique('crew')
+    unique('instructions')
 
     const talentIds = new Set(doc.talent.map((t) => t.id))
     doc.crew.forEach((c, i) => {

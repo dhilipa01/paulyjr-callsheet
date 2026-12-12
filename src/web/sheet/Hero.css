@@ -1,12 +1,12 @@
 @layer components {
-  /* Badge: 88 px on a phone, 104 px from 48rem. */
+  /* Badge: 88 px on a phone, 104 px from 40rem. */
   .hero-badge {
     inline-size: 5.5rem;
     block-size: auto;
     color: var(--ink);
   }
 
-  @container (min-width: 48rem) {
+  @container (min-width: 40rem) {
     .hero-badge {
       inline-size: 6.5rem;
     }
@@ -43,130 +43,308 @@
       opacity: 0;
     }
   }
+}
 
-  /* Day timeline: flags above and below one line, packed into lanes so labels never collide. */
-  .daytl {
-    --lane: calc(var(--space-8) + var(--space-2));
-    --line-y: calc(var(--above) * var(--lane));
-    position: relative;
+@layer components {
+  /* Phone: one centred column in reading order (the DOM order). From 40rem: three columns. */
+  .hero-block {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    text-align: center;
+    padding-block-end: var(--space-6);
+  }
+
+  .hero-block__issuer {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero-block__title {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+  }
+
+  .hero-block__title h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .hero-block__call-label {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero-block__call-time {
+    font-size: var(--text-3xl);
+    line-height: 1.1;
+  }
+
+  .hero-block__date {
+    font-weight: 700;
+  }
+
+  .hero-block__note {
+    max-inline-size: 36rem;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    font-size: var(--text-sm);
+  }
+
+  .hero-block__contacts {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+  }
+  .hero-block__contacts li {
+    display: grid;
+    justify-items: center;
+  }
+  .hero-block__contacts a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+  }
+
+  .hero-block__weather .weather__main {
+    justify-content: center;
+  }
+  .hero-block__weather .weather__main > div {
+    text-align: start;
+  }
+
+  .hero-block__times {
     inline-size: 100%;
-    block-size: calc((var(--above) + var(--below)) * var(--lane) + var(--space-1));
-    margin-block: var(--space-2);
   }
-
-  .daytl__line {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: var(--line-y);
-    block-size: 2px;
-    background: var(--ink);
-    transform-origin: left;
-    animation: daytl-line var(--dur-slow) var(--ease-out) backwards;
-  }
-
-  .daytl__tick {
-    position: absolute;
-    inset-inline-start: var(--x);
-    inline-size: max-content;
-    max-inline-size: 60%;
-    block-size: calc((var(--level) + 1) * var(--lane));
-    padding-inline: var(--space-2);
-    border-inline-start: 1px solid var(--ink-muted);
+  .hero-block__time-row {
     display: flex;
-    flex-direction: column;
-    font-size: var(--text-xs);
-    line-height: 1.2;
-    z-index: calc(10 - var(--level));
-    animation: daytl-tick var(--dur-base) var(--ease-out) backwards;
-    animation-delay: calc(var(--dur-slow) + var(--i) * 40ms);
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--rule);
+    text-align: start;
   }
-
-  /* Opaque, so the leader of a higher flag passes behind a lower flag's text. */
-  .daytl__text {
-    display: flex;
-    flex-direction: column;
-    align-self: flex-start;
-    padding-inline: var(--space-1);
-    background: var(--paper);
-  }
-
-  .daytl__tick--end .daytl__text {
-    align-self: flex-end;
-  }
-
-  .daytl__tick--above {
-    inset-block-start: calc(var(--line-y) - (var(--level) + 1) * var(--lane));
-    justify-content: flex-start;
-  }
-
-  .daytl__tick--below {
-    inset-block-start: var(--line-y);
-    justify-content: flex-end;
-  }
-
-  .daytl__tick--end {
-    inset-inline-start: auto;
-    inset-inline-end: calc(100% - var(--x));
-    border-inline-start: 0;
-    border-inline-end: 1px solid var(--ink-muted);
-    text-align: end;
-  }
-
-  .daytl__tick::before {
-    content: '';
-    position: absolute;
-    inline-size: var(--space-2);
-    block-size: var(--space-2);
-    border-radius: 50%;
-    background: var(--ink);
-    inset-inline-start: calc(var(--space-1) * -1 - 0.5px);
-  }
-
-  .daytl__tick--above::before {
-    inset-block-end: calc(var(--space-1) * -1);
-  }
-
-  .daytl__tick--below::before {
-    inset-block-start: calc(var(--space-1) * -1);
-  }
-
-  .daytl__tick--end::before {
-    inset-inline-start: auto;
-    inset-inline-end: calc(var(--space-1) * -1 - 0.5px);
-  }
-
-  .daytl__name {
+  .hero-block__time-row dt {
     color: var(--ink-muted);
   }
-
-  .daytl__tick--key {
-    border-color: var(--attention-rule);
+  .hero-block__time-row dd {
+    font-weight: 700;
   }
 
-  .daytl__tick--key::before {
-    background: var(--attention-rule);
+  /* Editing */
+  .hero-block--edit {
+    text-align: start;
   }
-
-  .daytl__tick--key .daytl__label {
+  .hero-block--edit > *,
+  .hero-block--edit .hero-block__title-fields {
+    inline-size: 100%;
+  }
+  .hero-block--edit .hero-block__title,
+  .hero-block--edit .hero-block__call {
+    justify-items: center;
+    text-align: center;
+  }
+  .hero-block--edit .hero-block__title-fields {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--text-xl);
+    text-align: center;
+  }
+  .hero-block--edit .ed-field__control {
+    text-align: inherit;
+  }
+  .hero-block--edit .hero-block__issuer {
+    inline-size: 100%;
+  }
+  .hero-block__day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+  .hero-block__day-word {
+    color: var(--ink-muted);
+  }
+  .hero-block__date-field {
+    inline-size: min(100%, 14rem);
+    margin-inline: auto;
+  }
+  .hero-block__times-title {
+    margin-block-end: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero-block__time-list {
+    display: grid;
+    gap: var(--space-2);
+  }
+  /* One line per key time: label (grows), time button, then the tools. It wraps only when the row is too narrow. */
+  .hero-block__time-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    padding-block: var(--space-1);
+    border-block-end: 1px solid var(--rule);
+  }
+  .hero-block__time-edit > .ed-field {
+    flex: 1 1 4rem;
+    text-align: start;
+  }
+  .hero-block__time-edit .ed-field__control {
+    text-align: start;
+  }
+  .hero-block__time-edit .ed-time {
     padding-inline: var(--space-1);
-    border-radius: var(--radius);
-    background: var(--attention-bg);
-    color: var(--ink);
+  }
+  .hero-block__time-edit .ed-field__control {
+    padding-inline: var(--space-2) var(--space-1);
+  }
+  .hero-block__time-edit .ed-tools {
+    flex: none;
+    gap: 0;
+    margin-inline-start: auto;
+  }
+  .hero-block--edit .ed-field__label {
+    text-align: inherit;
+  }
+  .hero-block__note-field .ed-field__control {
+    min-block-size: calc(var(--tap) * 2);
+    overflow: auto;
+  }
+  .hero-block__call-time .ed-time {
+    font-size: var(--text-xl);
   }
 
-  .daytl__tick--key .daytl__name {
-    color: var(--ink);
+  .hero-block__settings {
+    margin-block-start: var(--space-4);
+    border-block-start: 1px solid var(--rule);
+  }
+  .hero-block__settings-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--tap);
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hero-block__settings-body {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--tap);
+  }
+  .hero-block__settings-body input {
+    inline-size: var(--space-6);
+    block-size: var(--space-6);
   }
 
-  @keyframes daytl-line {
-    from {
-      transform: scaleX(0);
+  /* Phone: the three column wrappers dissolve and `order` gives the reading order. */
+  .hero-block__side,
+  .hero-block__centre {
+    display: contents;
+  }
+  .hero-block__issuer {
+    order: 0;
+  }
+  .hero-block__day {
+    order: 1;
+  }
+  .hero-block__title {
+    order: 2;
+  }
+  .hero-block__call {
+    order: 3;
+  }
+  .hero-block__date {
+    order: 4;
+  }
+  .hero-block__weather {
+    order: 5;
+  }
+  .hero-block__times {
+    order: 6;
+  }
+  .hero-block__note,
+  .hero-block__note-field {
+    order: 7;
+  }
+  .hero-block__contacts {
+    order: 8;
+  }
+  .hero-block__settings {
+    order: 9;
+  }
+
+  @container (min-width: 40rem) {
+    .hero-block {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: start;
+      justify-items: stretch;
+      column-gap: var(--space-6);
+    }
+    .hero-block__side,
+    .hero-block__centre {
+      display: grid;
+      gap: var(--space-3);
+      align-content: start;
+      min-inline-size: 0;
+    }
+    .hero-block__side > *,
+    .hero-block__centre > * {
+      order: 0;
+    }
+    .hero-block__side--start {
+      justify-items: start;
+      text-align: start;
+    }
+    .hero-block__side--end {
+      justify-items: end;
+      text-align: end;
+    }
+    .hero-block__side--end .hero-block__times {
+      justify-self: stretch;
+    }
+    .hero-block__centre {
+      justify-items: center;
+      text-align: center;
+    }
+    .hero-block__contacts {
+      justify-items: start;
+    }
+    .hero-block__contacts li {
+      justify-items: start;
+    }
+    .hero-block__weather .weather__main {
+      justify-content: flex-end;
+    }
+    .hero-block__settings {
+      grid-column: 1 / -1;
+    }
+    .hero-block--edit .hero-block__date-field {
+      margin-inline: 0;
+      margin-inline-start: auto;
     }
   }
 
-  @keyframes daytl-tick {
-    from {
-      opacity: 0;
+  /* Wider side columns in edit mode (kept equal, so the centre stays centred) give the key-time rows room. */
+  @container (min-width: 60rem) {
+    .hero-block--edit {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr);
     }
   }
 }

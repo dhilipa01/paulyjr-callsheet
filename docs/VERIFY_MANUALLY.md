@@ -7,11 +7,15 @@ Checks that tests cannot cover. Tick each one on a real device before the final 
 - [ ] The keyboard does not cover the focused field, and Save and Cancel stay reachable.
 - [ ] The time picker shows AM/PM and the O/C option, and a saved row sorts into the right place.
 
+- [ ] Edit mode at 375 pixels wide: every row's Edit button opens the sheet, and Done closes it without losing the change.
+- [ ] Reload during edit mode keeps the draft. Reset to sample clears it.
+
 ## Links
 - [ ] Send a view link by SMS (Android and iOS) and by email (Gmail, Outlook, Proton). The link is not cut or wrapped, and it opens the sheet.
 - [ ] A view link's network response holds no phone or email, not merely hidden ones.
 - [ ] A privileged link shows contacts. The share dialog on a view link offers only the view link.
 - [ ] A revoked link and a used one-time link both show a clear "link no longer valid" page.
+- [ ] The Share button on a phone: Send by SMS, email and WhatsApp open the right app with the link in the message.
 - [ ] A sheet link is not indexed: `X-Robots-Tag: noindex` is present and `robots.txt` is served.
 
 ## Print and PDF

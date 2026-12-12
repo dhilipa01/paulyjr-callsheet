@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { countOf, totalExtras } from "../../core/totals";
 import { Schedule } from "./Schedule";
 import { busySheet } from "./sampleBusy";
 
@@ -15,6 +16,15 @@ describe("busySheet", () => {
       ),
     ).toBe(true);
     expect(doc.scenes.some((s) => s.kind === "move")).toBe(true);
+  });
+
+  it("inherits instructions and counts extras and scenes", () => {
+    expect(doc.instructions.length).toBe(3);
+    expect(totalExtras(doc)).toBe(2);
+    expect(countOf(doc, "scenes")).toBe(
+      doc.scenes.filter((s) => s.kind === "scene").length,
+    );
+    expect(countOf(doc, "scenes")).toBeLessThan(doc.scenes.length);
   });
 
   it("is a separate copy of the base sample", () => {
