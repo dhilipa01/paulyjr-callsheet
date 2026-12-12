@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { getDb } from './adapters/db'
+import { getDb } from './adapters/db.js'
 
 const app = new Hono().basePath('/api')
 
