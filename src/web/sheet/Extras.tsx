@@ -6,6 +6,7 @@ import type { Doc } from '../../core/schema'
 import {
   AddRow,
   blankRow,
+  dragMoveAction,
   EditSheet,
   HiddenNotice,
   LIST_LIMITS,
@@ -247,6 +248,7 @@ function ExtrasEditor({ ed }: { ed: EditorContextValue }): JSX.Element {
                     count={extras.length}
                     label={extra.character}
                     onMove={(delta) => move(extra.id, delta)}
+                    onDragMove={(delta) => dispatch(dragMoveAction('extras', extra.id, delta))}
                     onRemove={() => remove(extra.id)}
                   />
                 </div>

@@ -1,10 +1,14 @@
 import { Hono } from 'hono'
 import { getDb } from './adapters/db.js'
 import { createPostgresStore } from './adapters/postgresStore.js'
+import type { ForecastPort } from './adapters/metNorway.js'
+import type { GeocoderPort } from './adapters/nominatim.js'
+import { placeRoutes } from './routes/places.js'
 import { sheetRoutes } from './routes/sheets.js'
+import { weatherRoutes } from './routes/weather.js'
 import type { SheetStore } from './store.js'
 
-export function createApp(store: SheetStore | null): Hono {
+export function createApp(store: SheetStore | null, ports: { geocoder?: GeocoderPort; forecast?: ForecastPort } = {}): Hono {
   const app = new Hono().basePath('/api')
 
   app.use('*', async (c, next) => {
@@ -41,6 +45,9 @@ export function createApp(store: SheetStore | null): Hono {
     app.all('/sheets', (c) => c.json({ error: { code: 'unavailable', message: 'Service unavailable' } }, 503))
     app.all('/sheets/*', (c) => c.json({ error: { code: 'unavailable', message: 'Service unavailable' } }, 503))
   }
+
+  app.route('/places', placeRoutes(ports.geocoder))
+  app.route('/weather', weatherRoutes(ports.forecast))
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404))
 

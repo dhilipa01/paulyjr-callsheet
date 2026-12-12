@@ -7,6 +7,7 @@ import {
   SectionBar,
   TextField,
   blankRow,
+  dragMoveAction,
   useEditor,
 } from '../editor'
 import type { EditorContextValue } from '../editor'
@@ -101,6 +102,7 @@ function InstructionsEditor({ ed }: { ed: EditorContextValue }): JSX.Element {
                   onMove={(delta) =>
                     ed.dispatch({ type: 'moveRow', section: 'instructions', id: item.id, delta })
                   }
+                  onDragMove={(delta) => ed.dispatch(dragMoveAction('instructions', item.id, delta))}
                   onRemove={() =>
                     ed.dispatch({ type: 'removeRow', section: 'instructions', id: item.id })
                   }

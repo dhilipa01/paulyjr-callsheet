@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { Hono } from 'hono'
 import type { Context } from 'hono'
+import { MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES, checkAttachment, sanitiseFileName } from '../../core/attachments.js'
 import { parseSheet } from '../../core/schema.js'
 import { projectSheet } from '../../core/tiers.js'
 import type { Tier } from '../../core/tiers.js'
@@ -30,6 +32,26 @@ async function readJson(c: Context): Promise<Parsed> {
   } catch {
     return { ok: false, res: c.json({ error: { code: 'invalid', message: 'Body is not valid JSON', issues: [] } }, 400) }
   }
+}
+
+// Reads the raw body up to a cap without buffering more than the cap, whatever the headers claim.
+async function readBytes(c: Context, max: number): Promise<Buffer | null> {
+  if (Number(c.req.header('content-length') ?? 0) > max) return null
+  const reader = c.req.raw.body?.getReader()
+  if (!reader) return Buffer.alloc(0)
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.length
+    if (total > max) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks)
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -85,8 +107,11 @@ export function sheetRoutes(store: SheetStore): Hono {
     if (!body.ok) return body.res
     const parsed = parseSheet(body.value)
     if (!parsed.ok) return invalid(c, parsed.issues)
+    // A new sheet holds no files yet, so any attachment list in the body would point nowhere.
+    const fresh = structuredClone(parsed.data)
+    delete fresh.doc.attachments
     const token = newToken()
-    const { id } = await store.createSheet(parsed.data, hashToken(token))
+    const { id } = await store.createSheet(fresh, hashToken(token))
     return c.json({ id, rev: 1, token }, 201)
   })
 
@@ -126,6 +151,57 @@ export function sheetRoutes(store: SheetStore): Hono {
       return c.json({ error: { code: 'conflict', message: 'Sheet changed since it was loaded' }, rev: current?.rev ?? null }, 409)
     }
     return c.json({ rev: (rev as number) + 1 })
+  })
+
+  // Files. Upload and removal need the edit token; reading follows the sheet's tiers. Every refusal is the same 404.
+  app.post('/:id/files', async (c) => {
+    const id = c.req.param('id')
+    if (!(await authenticate(c, id, ['edit'], true))) return notFound(c)
+    const bytes = await readBytes(c, MAX_ATTACHMENT_BYTES)
+    if (!bytes) return c.json({ error: { code: 'too_large', message: 'File too large' } }, 413)
+    const check = checkAttachment(bytes)
+    if (!check.ok) {
+      return check.reason === 'too_large'
+        ? c.json({ error: { code: 'too_large', message: 'File too large' } }, 413)
+        : c.json({ error: { code: 'invalid', message: 'Only PDF, PNG and JPEG files are accepted', issues: [] } }, 400)
+    }
+    const name = sanitiseFileName(c.req.query('name') ?? '', check.type)
+    const fileId = randomUUID()
+    if (!(await store.putFile(id, { id: fileId, name, type: check.type, bytes }, MAX_ATTACHMENTS))) {
+      return c.json({ error: { code: 'too_many', message: `At most ${MAX_ATTACHMENTS} files` } }, 409)
+    }
+    return c.json({ id: fileId, name, type: check.type, size: bytes.length }, 201)
+  })
+
+  app.get('/:id/files/:fileId', async (c) => {
+    const id = c.req.param('id')
+    const fileId = c.req.param('fileId')
+    const info = await authenticate(c, id, ['view', 'priv', 'edit'], false)
+    if (!info || !UUID.test(fileId)) return notFound(c)
+    const stored = await store.getSheet(id)
+    if (!stored) return notFound(c)
+    // Viewers only get files the published sheet lists for their tier; an editor may also preview a fresh upload.
+    if (info.tier !== 'edit') {
+      const listed = stored.sheet.doc.attachments?.find((f) => f.id === fileId)
+      if (!listed || (listed.priv === true && info.tier === 'view')) return notFound(c)
+    }
+    const file = await store.getFile(id, fileId)
+    if (!file) return notFound(c)
+    c.header('Content-Type', file.type)
+    c.header('Content-Length', String(file.bytes.length))
+    c.header('X-Content-Type-Options', 'nosniff')
+    c.header('Cache-Control', 'private, no-store')
+    c.header('Content-Security-Policy', "default-src 'none'; sandbox")
+    c.header('Content-Disposition', `${file.type === 'application/pdf' ? 'attachment' : 'inline'}; filename="${file.name}"`)
+    return c.body(new Uint8Array(file.bytes))
+  })
+
+  app.delete('/:id/files/:fileId', async (c) => {
+    const id = c.req.param('id')
+    const fileId = c.req.param('fileId')
+    if (!(await authenticate(c, id, ['edit'], true))) return notFound(c)
+    if (!UUID.test(fileId) || !(await store.removeFile(id, fileId))) return notFound(c)
+    return c.body(null, 204)
   })
 
   app.post('/:id/tokens', async (c) => {

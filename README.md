@@ -25,7 +25,7 @@ O/C      -    Producers' set visit
 
 The sample is made up. The film, the cast and the location come from public sources, but the date, the times and every phone number and email are fictional. See [Sample data](#sample-data).
 
-> Status: stage 4. The sheet is editable, prints to A4 and can be published and shared as view, privileged and edit links. Weather lookup, place search and the share image are still to do. See the [roadmap](docs/ROADMAP.md).
+> Status: stage 5. The sheet is editable, prints to A4, can be published and shared as view, privileged and edit links, and has attachments, place search and a forecast. See the [roadmap](docs/ROADMAP.md).
 
 <p align="center">
   <img src="docs/media/app-phone.png" alt="The sheet on a phone: Edit sheet, Print or save as PDF and Share buttons, a hexagon badge reading BKU, the title Bethlehem Kudumba Unit, the general call time 8:00 AM and the key times" width="300">
@@ -61,11 +61,13 @@ Built:
 - One Get directions button: Apple Maps on Safari, Google Maps elsewhere.
 - No account and no sign-in.
 
-Still to do:
+Also built:
 
-- Place search from OpenStreetMap[^nominatim] and a forecast from MET Norway,[^met] with sunrise and sunset worked out on the device. Weather is entered by hand for now.
-- Repeated table headers on printed pages, drag to reorder, file attachments and a share image.
-- Updates reaching open sheets without a reload.[^realtime] Open sheets poll for now.
+- Drag to reorder, file attachments on published sheets, place search from OpenStreetMap[^nominatim] and a forecast from MET Norway,[^met] with sunrise and sunset worked out on the device.
+- Open shared sheets poll every few seconds and update without a reload.[^realtime]
+- Table headers repeat on printed pages, and links show a share image.
+
+Still to do: drag for key times and locations, and a push channel instead of polling.
 
 ## How sharing works
 

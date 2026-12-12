@@ -369,6 +369,7 @@ function EditSchedule({ ed }: { ed: EditorContextValue }) {
             <EditRow key={scene.id} scene={scene} doc={doc} ed={ed} />
           ))}
         </div>
+        <p className="schedule__ordernote muted no-print">Rows are ordered by call time. Change a time to move a row.</p>
         <div className="schedule__adds no-print">
           {full ? (
             <p className="schedule__limit">The schedule is full ({LIST_LIMITS.scenes} rows).</p>

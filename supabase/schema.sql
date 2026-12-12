@@ -38,3 +38,19 @@ revoke all on sheets, share_tokens from anon, authenticated;
 -- returning sheet_id, tier;
 -- Note: unlimited tokens (uses_left null) are not decremented by this statement; the server may
 -- run a plain select for them. Edits use optimistic locking: update sheets ... where id = $1 and rev = $2.
+
+-- File attachments (PDF, PNG, JPEG, max 2 MB, max 8 per sheet; the server enforces the limits and
+-- checks the type from the leading bytes). Metadata also sits in sheets.doc.attachments.
+-- Idempotent: safe to run again. Same lock-down as the other tables: RLS on, no policies.
+create table if not exists sheet_files (
+  id         uuid primary key,
+  sheet_id   uuid not null references sheets(id) on delete cascade,
+  name       text not null check (char_length(name) between 1 and 120),
+  type       text not null check (type in ('application/pdf', 'image/png', 'image/jpeg')),
+  size       int  not null check (size between 1 and 2097152),
+  bytes      bytea not null check (octet_length(bytes) = size),
+  created_at timestamptz not null default now()
+);
+create index if not exists sheet_files_sheet_id_idx on sheet_files (sheet_id);
+alter table sheet_files enable row level security;
+revoke all on sheet_files from anon, authenticated;

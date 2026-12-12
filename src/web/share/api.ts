@@ -1,5 +1,7 @@
 import type { Doc, Private } from '../../core/schema'
 
+export type FileMeta = { id: string; name: string; type: 'application/pdf' | 'image/png' | 'image/jpeg'; size: number }
+
 export type ErrorKind = 'not_found' | 'conflict' | 'invalid' | 'too_large' | 'rate_limited' | 'unavailable' | 'network'
 export type TokenTier = 'view' | 'priv' | 'edit'
 
@@ -174,6 +176,48 @@ export function createApi(fetchImpl: typeof fetch = (...args) => fetch(...args),
           },
         ]
       })
+    },
+
+    async uploadFile(id: string, token: string, file: { name: string; bytes: ArrayBuffer }): Promise<FileMeta> {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), timeoutMs * 3)
+      let res: Response
+      try {
+        res = await fetchImpl(`${sheetPath(id)}/files?name=${encodeURIComponent(file.name)}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream', Accept: 'application/json' },
+          body: file.bytes,
+          signal: controller.signal,
+          credentials: 'omit',
+          cache: 'no-store',
+        })
+      } catch {
+        throw new ApiError('network')
+      } finally {
+        clearTimeout(timer)
+      }
+      if (res.status !== 201) return fail(res)
+      const body = await json(res)
+      if (!isRecord(body) || typeof body.id !== 'string' || typeof body.name !== 'string' || typeof body.size !== 'number') {
+        throw new ApiError('unavailable')
+      }
+      const type = body.type
+      if (type !== 'application/pdf' && type !== 'image/png' && type !== 'image/jpeg') throw new ApiError('unavailable')
+      return { id: body.id, name: body.name, type, size: body.size }
+    },
+
+    // The token travels in a header, so a plain link cannot fetch a file: the bytes come back as a Blob.
+    async fetchFile(id: string, token: string, fileId: string): Promise<Blob> {
+      if (!ID.test(fileId)) throw new ApiError('not_found')
+      const res = await request(`${sheetPath(id)}/files/${fileId}`, { token })
+      if (!res.ok) return fail(res)
+      return res.blob()
+    },
+
+    async deleteFile(id: string, token: string, fileId: string): Promise<void> {
+      if (!ID.test(fileId)) throw new ApiError('not_found')
+      const res = await request(`${sheetPath(id)}/files/${fileId}`, { method: 'DELETE', token })
+      if (res.status !== 204) return fail(res)
     },
 
     async revokeToken(id: string, token: string, tokenId: string): Promise<void> {
