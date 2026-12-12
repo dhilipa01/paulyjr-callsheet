@@ -51,5 +51,5 @@ All routes sit under `/api` and answer JSON.
 | `PUT /sheets/:id` | edit token | Saves `doc` and `private`. A stale `rev` answers 409 |
 | `POST /sheets/:id/tokens` | edit token | Makes a new token with a tier, use limit and expiry, and returns it once |
 | `DELETE /sheets/:id/tokens/:tokenId` | edit token | Revokes a token |
-| `GET /places?q=` | nothing, rate limited | Searches OpenStreetMap through the server, cached for a day |
-| `GET /weather?lat=&lon=&date=` | nothing, rate limited | Returns a MET Norway forecast through the server |
+| `GET /places?q=` | nothing, 30 an hour per address | Searches OpenStreetMap (Nominatim) through the server. `q` is 2 to 120 characters, optional `countrycodes` such as `in`. Answers `{ results: [{ name, address, lat, lon }], attribution }` with at most 5 results and positions to 4 decimals. Cached 24 hours, one upstream call a second. Upstream trouble answers 503 `{ unavailable: true, reason: 'upstream', attribution }` |
+| `GET /weather?lat=&lon=&date=` | nothing, 60 an hour per address | Returns one day from MET Norway through the server. `date` is `YYYY-MM-DD`, optional `offset` is the zone offset in minutes (default 330). Answers `{ hi, lo, sym?, src: 'met', fetchedAt, credit }`, with `sym` one of `clear`, `partlycloudy`, `cloudy`, `rain`. A date in the past or beyond the nine-day horizon answers 404 `{ unavailable: true, reason: 'horizon' }`; upstream trouble answers 503 `{ unavailable: true, reason: 'upstream' }`. Coordinates are truncated to 4 decimals and cached by them |

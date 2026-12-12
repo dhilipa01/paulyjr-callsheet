@@ -24,3 +24,8 @@ Checks that tests cannot cover. Tick each one on a real device before the final 
 
 ## Night shoot
 - [ ] Calls after midnight sort after the evening ones, and O/C rows sort last.
+
+## Link preview and print (manual)
+
+- Paste the production link into WhatsApp, iMessage and Slack. Each should show the navy-on-paper card from `public/og.png` (1200x630) with the title and description. Crawlers cache previews, so re-test with a fresh query string if a card looks stale. Regenerate the image with `CHROME=/path/to/chrome node scripts/make-og.mjs`.
+- Open `/?sample=busy`, print to A4 (or save as PDF). The schedule, talent, extras and crew column headers repeat at the top of every page a table continues to, the watermark shows on each page, no row is split across a page break and the title block columns stay aligned.
