@@ -6,8 +6,8 @@ The project is built in stages. Each stage is a branch merged into `main` and ma
 |---|---|---|---|
 | 0 | Plan, documentation, database schema, sample sheet | `stage-0-plan` | Done |
 | 1 | First deploy: app shell, security headers, `robots.txt`, a health route that reads the database | `stage-1-deploy` | Done |
-| 2 | Types, the time model and its sort, first test, continuous integration | `stage-2-core` | Next |
-| 3 | Read-only sheet view from the sample, desktop and mobile grid | `stage-3-view` | |
+| 2 | Types, the time model and its sort, first test, continuous integration | `stage-2-core` | Done |
+| 3 | Read-only sheet view from the sample, desktop and mobile grid | `stage-3-view` | Next |
 | 4 | Editor, browser saving, a bottom-sheet editor for one row on a phone | `stage-4-editor` | |
 | 5 | A4 print layout with page breaks | `stage-5-print` | |
 | 6 | Link API: view, privileged view and edit links, one-use and revoke, second test | `stage-6-links` | |
@@ -29,6 +29,9 @@ The project is built in stages. Each stage is a branch merged into `main` and ma
 - The sample sheet is mock data.
 - Stack: Vite, React and TypeScript for the app, and Hono for the API as one Vercel function behind `/api/*`. The share token sits after the `#`, so the sheet page has to render in the browser.
 - The server reaches Postgres through the Supabase transaction pooler with the `postgres` package. The Supabase Data API is switched off, so no REST surface exists (see `docs/SETUP.md`).
+- TypeScript is pinned to 6.0 because typescript-eslint does not support TypeScript 7 yet. Dependabot ignores major and minor TypeScript updates until it does.
+- Lint enforces the layer boundaries: `core` imports nothing from the other layers, `web` never imports `server`, and relative imports in `core`, `server` and `api` carry a `.js` extension.
+- Stage branches are named `feat/stage-N-name`, so that they never share a name with the stage tag.
 
 ## Open
 

@@ -25,7 +25,7 @@ O/C      -    Producers' set visit
 
 The sample is made up. The film, the cast and the location come from public sources, but the date, the times and every phone number and email are fictional. See [Sample data](#sample-data).
 
-> Status: stage 1. The app shell and the API health route are deployed at https://paulyjr-callsheet.vercel.app, with the security headers and the database connection checked. The call sheet itself is not built yet. See the [roadmap](docs/ROADMAP.md).
+> Status: stage 2. The app shell and the API health route are deployed at https://paulyjr-callsheet.vercel.app. The core rules (time model, sheet schema, who sees what) are written and tested. The call sheet screens are not built yet. See the [roadmap](docs/ROADMAP.md).
 
 ## Why
 
@@ -76,11 +76,13 @@ Node 22 or newer is required (see `.nvmrc`). Copy `.env.example` to `.env`, set 
 ```bash
 npm install
 npm run typecheck
+npm run lint
+npm test
 npm run build
 ```
 
 ```text
-src/core/      pure TypeScript with no outside imports (arrives in stage 2)
+src/core/      pure TypeScript: time model, sheet schema, who sees what, URL allowlist
 src/server/    the Hono API: routes, and adapters for outside services
 src/web/       the React app
 api/           mounts the API as the one Vercel function behind /api/*
@@ -89,7 +91,7 @@ examples/      the sample sheet, seed.json
 supabase/      the database schema, schema.sql
 ```
 
-The dependency rule: `web` and `server` may import `core`, `core` imports nothing, and `web` reaches `server` only over HTTP.
+The dependency rule: `web` and `server` may import `core`, `core` imports nothing, and `web` reaches `server` only over HTTP. Lint enforces these rules.
 
 ## Contributing
 
