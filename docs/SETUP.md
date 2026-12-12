@@ -46,3 +46,10 @@ The default is the public OpenStreetMap Nominatim service.[^nominatim]
 [^met]: Norwegian Meteorological Institute, "Terms of Service", "Licensing and Data Policy" and "Locationforecast 2.0". https://api.met.no/doc/TermsOfService. Accessed 2026-12-12. Cited for every rule in the MET list above. The crediting text is on https://www.met.no/en/free-meteorological-data/Licensing-and-crediting.
 [^openmeteo]: Open-Meteo, "Terms of Use". https://open-meteo.com/en/terms. Accessed 2026-12-12. Cited because the free tier is limited to non-commercial use and the page warns that Vercel and similar hosts may be rate-limited earlier.
 [^nominatim]: OpenStreetMap Foundation, "Nominatim Usage Policy". https://operations.osmfoundation.org/policies/nominatim/. Accessed 2026-12-12. Cited for the one-request-a-second limit, the identification and attribution rules, the ban on autocomplete and the caching advice.
+
+## Connect Vercel to GitHub
+
+- [ ] GitHub: Settings, Applications, Installed GitHub Apps, Vercel, Configure, and give it access to the repository.
+- [ ] Vercel: the project's Settings, Git, Connected Git Repository. Production branch is `main`.
+- [ ] Open a pull request. A preview deployment should appear on it within a minute. Merging to `main` deploys to production.
+- [ ] Node version: set to 22.x in Settings, General, to match `engines.node`.

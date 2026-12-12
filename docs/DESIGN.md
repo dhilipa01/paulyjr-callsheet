@@ -27,7 +27,7 @@ Four registers, each with a place where it applies and a place where it does not
 | Industrial precision | Schedule, talent and crew tables: a strict grid, aligned times, no ornament | Headings and the title block |
 | Editorial | The title block and section headings: a clear type scale, generous hierarchy | Table cells |
 | Scientific | Weather, sunrise and sunset: plain numbers with units and a credited source | Anything decorative |
-| Cinematic | Motion only, and sparingly: the general call time and the day timeline arriving | Layout, colour and copy |
+| Cinematic | Motion only, and sparingly: the general call time arriving | Layout, colour and copy |
 
 Three review lenses, used to check work and never as personas to imitate:
 
@@ -55,7 +55,7 @@ A review fails on any of these: decorative gradients without hierarchy, colour u
 
 | Source | Borrow | Do not borrow | How it is built |
 |---|---|---|---|
-| Call-sheet walkthroughs studied for this project | Section order (header, key times, schedule, talent, extras, crew), time-first rows, O/C for on call, department bars, tap a person for call, SMS and email | Seven-column tables on a phone, tiny grey text, toolbars that cover content | Subgrid tables from 48 rem, cards below, 44 px actions |
+| Call-sheet walkthroughs studied for this project | Section order (header, key times, schedule, talent, extras, crew), time-first rows, O/C for on call, department bars, tap a person for call, SMS and email | Seven-column tables on a phone, tiny grey text, toolbars that cover content | Subgrid tables from 40 rem, cards below, 44 px actions |
 | The project's own research notes | A DRAFT watermark on printed pages, copy as text, hiding a section | Live merge and review tooling | A watermark layer, a text export later, the `hidden` field |
 | A UI design database[^db] | Swiss-style minimalism, a legibility-first typeface, subtle motion, cards for tables on mobile | A marketing-page structure with a sales call to action | Atkinson Hyperlegible, small motion tokens |
 
@@ -102,7 +102,7 @@ The pairs as they were shown, at phone size (A on the left, B on the right):
 - **Titles and descriptions.** Each page has its own title: the landing page has a fixed one, and a sheet is titled from its own content (`Title · Day 1 of 2 · date`), which also names the saved PDF. The landing page has a meta description.
 - **Search.** Sheets are never indexed: `noindex` and `robots.txt`. Only the landing page is indexable, and it carries structured data of type `WebApplication`.
 - **Share image.** One fixed, generic image. A sheet link never shows sheet content in a preview, because the link carries its token after the `#` and previews do not see it.
-- **Maps and directions.** Each location offers directions in Google Maps and Apple Maps and a marker in OpenStreetMap, built from the stored coordinates and checked against the URL allowlist.
+- **Maps and directions.** A location offers one Get directions button. It opens Apple Maps in Safari and Google Maps in other browsers, is built from the stored coordinates and is checked against the URL allowlist. OpenStreetMap is only used behind the scenes for place search and is never offered to viewers.
 - **Alt text.** Informative images have text alternatives. Decorative ones are hidden from assistive technology. The brand badge and the watermark are decorative.
 
 ## Watermark

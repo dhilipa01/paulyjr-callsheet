@@ -8,10 +8,7 @@ The project is built in stages. Each stage is a branch merged into `main` and ma
 | 1 | First deploy: app shell, security headers, `robots.txt`, a health route that reads the database | `stage-1-deploy` | Done |
 | 2 | Types, the time model and its sort, first test, continuous integration | `stage-2-core` | Done |
 | 3 | Read-only sheet view from the sample, desktop and mobile grid, hero graphics and watermarks, design experiments | `stage-3-view` | Done |
-| 4 | Editor, browser saving, a bottom-sheet editor for one row on a phone | `stage-4-editor` | Next |
-| 5 | A4 print layout with page breaks | `stage-5-print` | |
-| 6 | Link API: view, privileged view and edit links, one-use and revoke, second test | `stage-6-links` | |
-| 7 | Share dialog: SMS, email, WhatsApp, copied text | `stage-7-share` | |
+| 4 | Editor, print, link API and share dialog together: browser saving, a bottom-sheet editor on a phone, A4 print with page breaks, view, privileged and edit links with revoke, SMS, email, WhatsApp and copied text | `stage-4-editor` | In review |
 | 8 | Weather, sunrise and sunset, place search | `stage-8-geo` | |
 | 9 | Live updates: polling first, then a Broadcast ping | `stage-9-live` | |
 | 10 | Manual check pass, final documentation | `v1.0` | |
