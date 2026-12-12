@@ -1,4 +1,8 @@
+import { useId } from 'react'
+import { AddRow, useEditor } from '../editor'
+import type { Doc } from '../../core/schema'
 import type { SectionProps } from './contract'
+import { DecimalField } from './DecimalField'
 
 const LABELS: Record<string, string> = {
   clear: 'Clear',
@@ -59,7 +63,69 @@ function Symbol({ sym }: { sym: string }) {
   }
 }
 
+type WeatherValue = NonNullable<Doc['weather']>
+
+function WeatherEditor({ weather }: { weather: WeatherValue | undefined }) {
+  const ed = useEditor()
+  const selectId = useId()
+  if (!ed) return null
+  const { dispatch } = ed
+  if (!weather) {
+    return (
+      <div className="weather weather--edit no-print">
+        <AddRow label="Add weather" onClick={() => dispatch({ type: 'setDoc', patch: { weather: { src: 'manual' } } })} />
+      </div>
+    )
+  }
+  // Any edit makes the figures hand-entered, so the MET Norway attribution is dropped.
+  const change = (patch: Partial<WeatherValue>) => {
+    const next = { ...weather, ...patch, src: 'manual' as const }
+    delete next.fetchedAt
+    const clean = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined)) as WeatherValue
+    dispatch({ type: 'setDoc', patch: { weather: clean } })
+  }
+  return (
+    <div className="weather weather--edit no-print">
+      <div className="weather__fields">
+        <span className="weather__word" aria-hidden="true">
+          High
+        </span>
+        <DecimalField label="High (degrees C)" value={weather.hi} min={-60} max={60} onChange={(hi) => change({ hi })} />
+        <span className="weather__word" aria-hidden="true">
+          Low
+        </span>
+        <DecimalField label="Low (degrees C)" value={weather.lo} min={-60} max={60} onChange={(lo) => change({ lo })} />
+        <span className="weather__word">C</span>
+      </div>
+      <div className="ed-select">
+        <label htmlFor={selectId} className="weather__word">
+          Symbol
+        </label>
+        <select
+          id={selectId}
+          className="ed-select__control"
+          value={weather.sym && weather.sym in LABELS ? weather.sym : ''}
+          onChange={(e) => change({ sym: e.target.value === '' ? undefined : e.target.value })}
+        >
+          <option value="">None</option>
+          {Object.entries(LABELS).map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="weather__source">{SOURCES[weather.src]}</p>
+      <button type="button" className="ed-btn" onClick={() => dispatch({ type: 'setDoc', patch: { weather: undefined } })}>
+        Remove weather
+      </button>
+    </div>
+  )
+}
+
 export function Weather({ doc }: Pick<SectionProps, 'doc'>) {
+  const ed = useEditor()
+  if (ed) return <WeatherEditor weather={doc.weather} />
   const w = doc.weather
   if (!w) return null
   const label = w.sym ? LABELS[w.sym] : undefined

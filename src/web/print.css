@@ -1,0 +1,167 @@
+/* A4 portrait print. The @page rule lives in styles.css.
+   Tokens are re-pointed to pt so every component shrinks together; rem itself stays 16 px,
+   because the 40rem container breakpoint must still switch the sheet to its wide table layout. */
+@layer print {
+  @media print {
+    :root {
+      color-scheme: light;
+      --text-xs: 7.5pt;
+      --text-sm: 8.5pt;
+      --text-md: 10pt;
+      --text-lg: 11.5pt;
+      --text-xl: 14pt;
+      --text-2xl: 18pt;
+      --text-3xl: 26pt;
+      --space-1: 1mm;
+      --space-2: 1.5mm;
+      --space-3: 2.5mm;
+      --space-4: 3.5mm;
+      --space-6: 5mm;
+      --space-8: 7mm;
+      --space-12: 10mm;
+      --ink: #14213d;
+      --ink-muted: #3a4a66;
+      --paper: #ffffff;
+      --paper-raised: #ffffff;
+      --rule: #b8bfcc;
+      --night-bg: #14213d;
+      --night-ink: #ffffff;
+      --day-bg: #e7ecf5;
+      --attention-bg: #fff3d6;
+      --attention-rule: #b7791f;
+      --alert: #b3261e;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html,
+    body {
+      background: #fff;
+    }
+
+    body {
+      font-size: 10pt;
+      line-height: 1.35;
+      min-block-size: 0;
+    }
+
+    /* Not part of the sheet. */
+    .lab,
+    .no-print,
+    [data-editing],
+    .action,
+    .contact,
+    .location__actions,
+    .contact__toggle,
+    .crew__dept-button .chevron {
+      display: none !important;
+    }
+
+    .sheet {
+      inline-size: 100%;
+      padding-block: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      line-height: 1.15;
+    }
+
+    p,
+    li,
+    dd {
+      orphans: 2;
+      widows: 2;
+    }
+
+    .hero {
+      padding-block-end: var(--space-4);
+      break-inside: avoid;
+    }
+
+    .hero__note {
+      border-color: var(--attention-rule);
+      background: var(--attention-bg);
+    }
+
+    .hero__contacts a,
+    .location a {
+      min-block-size: 0;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .sheet-section {
+      margin-block-start: var(--space-4);
+    }
+
+    .sheet-section__title {
+      break-after: avoid;
+      break-inside: avoid;
+    }
+
+    /* Short sections stay whole; the long tables (schedule, crew) may break between rows. */
+    .key-times,
+    .extras,
+    .location {
+      break-inside: avoid;
+    }
+
+    .key-times__item,
+    .location__block,
+    .schedule__row,
+    .schedule__head,
+    .people__row,
+    .people__head,
+    .crew__dept,
+    .weather,
+    .daytl {
+      break-inside: avoid;
+    }
+
+    /* A department title never sits alone at the bottom of a page. */
+    .crew__dept {
+      break-after: avoid;
+    }
+    .people__row--head {
+      break-after: avoid;
+    }
+
+    /* Contact reveals are gone, so the optional contact column has no content either. */
+    .people--contacts {
+      --extra: ;
+    }
+    .people--contacts .people__row--head > :last-child {
+      display: none;
+    }
+
+    .sheet__footer {
+      margin-block-start: var(--space-3);
+      padding-block-start: var(--space-2);
+      break-inside: avoid;
+    }
+
+    /* Chromium paints a negative z-index fixed layer on one page only. At z-index 0 the fixed marks repeat on
+       every page, and the content is lifted above them instead. */
+    .watermark {
+      z-index: 0;
+    }
+    .sheet > :not(.watermark) {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+/* The Print button and its hint. */
+@layer components {
+  .print-action {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+  .print-action__hint {
+    font-size: var(--text-sm);
+  }
+}
