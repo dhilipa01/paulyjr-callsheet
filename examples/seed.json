@@ -1,0 +1,95 @@
+{
+  "sheet": {
+    "doc": {
+      "v": 1,
+      "mock": true,
+      "title": "Bethlehem Kudumba Unit",
+      "subtitle": "Scene 31B · Church steps",
+      "issuer": "PaulyJr",
+      "date": "2026-03-16",
+      "dayNo": 1,
+      "dayTotal": 2,
+      "generalCall": { "k": "t", "m": 480 },
+      "note": "Mock call sheet. Location is real (reported); date, times and all contacts are fictional. Confirm Mass timings with the parish office before the first shot. Hero car: red Ford Ikon (reported). Keep the steps and courtyard as found.",
+      "weather": { "src": "manual", "hi": 33, "lo": 24, "sym": "partlycloudy" },
+      "keyTimes": [
+        { "id": "k1", "label": "Crew call", "call": { "k": "t", "m": 450 } },
+        { "id": "k2", "label": "Breakfast", "call": { "k": "t", "m": 465 } },
+        { "id": "k3", "label": "Talent call", "call": { "k": "t", "m": 510 } },
+        { "id": "k4", "label": "First shot", "call": { "k": "t", "m": 540 } },
+        { "id": "k5", "label": "Lunch", "call": { "k": "t", "m": 780 } },
+        { "id": "k6", "label": "Est. wrap", "call": { "k": "t", "m": 1050 } }
+      ],
+      "locations": [
+        {
+          "id": "loc1",
+          "name": "Christ The King Monastery Parish Church, Karukutty",
+          "address": "Society Quarry Rd, Elavoor Kavala, Angamaly, Ernakulam, Kerala 683576",
+          "landmark": "Karukutty railway station (church is visible from the station)",
+          "parking": "Mock: roadside near the station; confirm on recce",
+          "lat": 10.2262,
+          "lon": 76.3698
+        }
+      ],
+      "scenes": [
+        { "id": "n1", "kind": "note", "desc": "Equipment load-in and set-up at the foot of the steps", "call": { "k": "t", "m": 450 }, "castIds": [] },
+        { "id": "s31b", "kind": "scene", "no": "31B", "desc": "EXT. CHURCH STEPS. Justin drops Ashley by car; she climbs the winding stairs, elated.", "dn": "D", "call": { "k": "t", "m": 540 }, "castIds": ["t-justin", "t-ashley"], "locationId": "loc1" },
+        { "id": "n2", "kind": "note", "desc": "Lunch", "call": { "k": "t", "m": 780 }, "castIds": [] },
+        { "id": "n3", "kind": "note", "desc": "Wrap and clear the site", "call": { "k": "t", "m": 1050 }, "castIds": [] },
+        { "id": "n4", "kind": "note", "desc": "Producers' set visit", "call": { "k": "oc" }, "castIds": [] }
+      ],
+      "talent": [
+        { "id": "t-justin", "name": "Nivin Pauly", "character": "Justin", "status": "W", "pickup": { "k": "-" }, "call": { "k": "t", "m": 510 }, "set": { "k": "t", "m": 540 } },
+        { "id": "t-ashley", "name": "Mamitha Baiju", "character": "Ashley", "status": "W", "pickup": { "k": "t", "m": 465 }, "call": { "k": "t", "m": 510 }, "set": { "k": "t", "m": 540 } }
+      ],
+      "extras": [
+        { "id": "x1", "qty": 2, "character": "Church visitor, distant background", "call": { "k": "t", "m": 510 }, "onSet": { "k": "t", "m": 540 }, "optional": true }
+      ],
+      "crew": [
+        { "id": "c-prod1", "dept": "Production", "position": "Producer", "name": "Fahadh Faasil", "call": { "k": "oc" }, "hero": true },
+        { "id": "c-prod2", "dept": "Production", "position": "Producer", "name": "Dileesh Pothan", "call": { "k": "oc" } },
+        { "id": "c-prod3", "dept": "Production", "position": "Producer", "name": "Syam Pushkaran", "call": { "k": "oc" } },
+        { "id": "c-dir", "dept": "Production", "position": "Director", "name": "Girish A.D.", "call": { "k": "t", "m": 465 } },
+        { "id": "c-ad1", "dept": "Production", "position": "Assistant Director", "name": "Anwyn Wayne", "call": { "k": "t", "m": 450 }, "hero": true },
+        { "id": "c-ad2", "dept": "Production", "position": "Assistant Director", "name": "Arjun Baiju", "call": { "k": "t", "m": 450 } },
+        { "id": "c-dop", "dept": "Camera", "position": "DoP", "name": "Ajmal Sabu", "call": { "k": "t", "m": 450 } },
+        { "id": "c-rig", "dept": "Camera", "position": "Camera rig operator", "name": "Nithin Raj", "call": { "k": "t", "m": 450 } },
+        { "id": "c-pd", "dept": "Art & Wardrobe", "position": "Production designer", "name": "Ashik S", "call": { "k": "t", "m": 450 } },
+        { "id": "c-cos", "dept": "Art & Wardrobe", "position": "Costume designer", "name": "Dhanya Balakrishnan", "call": { "k": "t", "m": 480 } },
+        { "id": "c-mua", "dept": "Art & Wardrobe", "position": "Makeup artist", "name": "Ronex Xavier", "call": { "k": "t", "m": 465 } },
+        { "id": "c-loc", "dept": "Locations & Transport", "position": "Location manager (parish liaison)", "name": "Mathew Joseph", "call": { "k": "t", "m": 420 } },
+        { "id": "c-car", "dept": "Locations & Transport", "position": "Picture-car coordinator", "name": "Sajan P.", "call": { "k": "t", "m": 450 } },
+        { "id": "c-sec", "dept": "Locations & Transport", "position": "Security and crowd control", "name": "Biju T.", "call": { "k": "t", "m": 420 } },
+        { "id": "c-snd", "dept": "Sound", "position": "Sound recordist", "name": "Remya Das", "call": { "k": "t", "m": 465 } }
+      ],
+      "hidden": [],
+      "draft": false
+    },
+    "private": {
+      "t-justin": { "phone": "+91 90000 00001", "email": "justin@mock.test" },
+      "t-ashley": { "phone": "+91 90000 00002", "email": "ashley@mock.test" },
+      "c-prod1": { "phone": "+91 90000 00003", "email": "producer1@mock.test" },
+      "c-prod2": { "phone": "+91 90000 00004", "email": "producer2@mock.test" },
+      "c-prod3": { "phone": "+91 90000 00005", "email": "producer3@mock.test" },
+      "c-dir": { "phone": "+91 90000 00006", "email": "director@mock.test" },
+      "c-ad1": { "phone": "+91 90000 00007", "email": "ad1@mock.test" },
+      "c-ad2": { "phone": "+91 90000 00008", "email": "ad2@mock.test" },
+      "c-dop": { "phone": "+91 90000 00009", "email": "dop@mock.test" },
+      "c-rig": { "phone": "+91 90000 00010", "email": "rig@mock.test" },
+      "c-pd": { "phone": "+91 90000 00011", "email": "pd@mock.test" },
+      "c-cos": { "phone": "+91 90000 00012", "email": "costume@mock.test" },
+      "c-mua": { "phone": "+91 90000 00013", "email": "makeup@mock.test" },
+      "c-loc": { "phone": "+91 90000 00014", "email": "locations@mock.test" },
+      "c-car": { "phone": "+91 90000 00015", "email": "cars@mock.test" },
+      "c-sec": { "phone": "+91 90000 00016", "email": "security@mock.test" },
+      "c-snd": { "phone": "+91 90000 00017", "email": "sound@mock.test" }
+    }
+  },
+  "_sources": [
+    "Cast, producers, crew names: IMDb full credits tt37535100 and TMDB 1508168 (public credit pages, no API)",
+    "Church, steps and car beat: The New Indian Express, 2026-09-04 (Karukutty church article); Midgard Times review; Mathrubhumi review",
+    "Shoot window: began 2026-01-02, wrapped 2026-05-02 (Times of India, Onmanorama, Cinema Express)",
+    "Place and coordinates: OpenStreetMap Nominatim, (c) OpenStreetMap contributors, ODbL",
+    "Mock data: date, times, weather, extras, parking, car, all phones and emails are fictional"
+  ]
+}
