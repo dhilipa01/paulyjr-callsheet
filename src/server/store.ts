@@ -1,3 +1,4 @@
+import type { AttachmentType } from '../core/attachments.js'
 import type { Sheet } from '../core/schema.js'
 import type { Tier } from '../core/tiers.js'
 
@@ -27,6 +28,9 @@ export type NewToken = {
   label: string | null
 }
 
+export type NewFile = { id: string; name: string; type: AttachmentType; bytes: Buffer }
+export type StoredFile = NewFile & { size: number }
+
 export type StoredSheet = { rev: number; sheet: Sheet }
 
 /** Everything the routes need from persistence. Tokens are only ever handled as SHA-256 hashes. */
@@ -45,4 +49,8 @@ export interface SheetStore {
   /** Metadata only, never hashes. */
   listTokens(sheetId: string): Promise<TokenMeta[]>
   revokeToken(sheetId: string, tokenId: string): Promise<boolean>
+  /** Stores one validated file. False when the sheet already holds `max` files. */
+  putFile(sheetId: string, file: NewFile, max: number): Promise<boolean>
+  getFile(sheetId: string, fileId: string): Promise<StoredFile | null>
+  removeFile(sheetId: string, fileId: string): Promise<boolean>
 }

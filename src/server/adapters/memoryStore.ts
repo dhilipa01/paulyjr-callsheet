@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { NewToken, SheetStore, StoredSheet, TokenInfo, TokenMeta } from '../store.js'
+import type { NewToken, SheetStore, StoredFile, StoredSheet, TokenInfo, TokenMeta } from '../store.js'
 
 type Row = TokenMeta & { sheetId: string; hashHex: string }
 
@@ -7,6 +7,8 @@ type Row = TokenMeta & { sheetId: string; hashHex: string }
 export function createMemoryStore(now: () => Date = () => new Date()): SheetStore {
   const sheets = new Map<string, StoredSheet>()
   const tokens: Row[] = []
+  const files = new Map<string, StoredFile>()
+  const key = (sheetId: string, fileId: string) => `${sheetId}/${fileId}`
 
   const insert = (input: NewToken): Row => {
     const row: Row = {
@@ -69,6 +71,19 @@ export function createMemoryStore(now: () => Date = () => new Date()): SheetStor
       if (!row) return Promise.resolve(false)
       row.revokedAt ??= now()
       return Promise.resolve(true)
+    },
+    putFile(sheetId, file, max) {
+      if (!sheets.has(sheetId)) return Promise.resolve(false)
+      const held = [...files.keys()].filter((k) => k.startsWith(`${sheetId}/`)).length
+      if (held >= max) return Promise.resolve(false)
+      files.set(key(sheetId, file.id), { ...file, bytes: Buffer.from(file.bytes), size: file.bytes.length })
+      return Promise.resolve(true)
+    },
+    getFile(sheetId, fileId) {
+      return Promise.resolve(files.get(key(sheetId, fileId)) ?? null)
+    },
+    removeFile(sheetId, fileId) {
+      return Promise.resolve(files.delete(key(sheetId, fileId)))
     },
   }
 }

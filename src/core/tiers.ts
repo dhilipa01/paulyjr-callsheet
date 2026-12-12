@@ -7,8 +7,14 @@ export type Projection =
   | { tier: 'priv'; doc: Doc; private: Private }
   | { tier: 'edit'; doc: Doc; private: Private }
 
-function redact(doc: Doc): Doc {
+function redact(doc: Doc, tier: 'view' | 'priv'): Doc {
   const out = structuredClone(doc)
+  if (out.attachments) {
+    // Files marked private never reach a view link, not even their names.
+    const shown = tier === 'priv' ? out.attachments : out.attachments.filter((f) => f.priv !== true)
+    if (shown.length > 0) out.attachments = shown
+    else delete out.attachments
+  }
   if (out.hidden.includes('schedule')) out.scenes = []
   if (out.hidden.includes('talent')) out.talent = []
   if (out.hidden.includes('extras')) out.extras = []
@@ -23,7 +29,7 @@ export function projectSheet(sheet: Sheet, tier: Tier): Projection {
     const copy = structuredClone(sheet)
     return { tier: 'edit', doc: copy.doc, private: copy.private }
   }
-  const doc = redact(sheet.doc)
+  const doc = redact(sheet.doc, tier === 'view' ? 'view' : 'priv')
   if (tier === 'view') return { tier: 'view', doc }
   // Fail closed: the tier comes from the database, so anything else is a bug, never a default.
   if (tier !== 'priv') throw new Error('Unknown tier')

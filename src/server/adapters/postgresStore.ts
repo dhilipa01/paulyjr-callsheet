@@ -1,4 +1,5 @@
 import type postgres from 'postgres'
+import type { AttachmentType } from '../../core/attachments.js'
 import type { Tier } from '../../core/tiers.js'
 import type { SheetStore, TokenInfo, TokenMeta } from '../store.js'
 
@@ -111,6 +112,27 @@ export function createPostgresStore(sql: postgres.Sql): SheetStore {
         update share_tokens set revoked_at = coalesce(revoked_at, now())
         where id = ${tokenId} and sheet_id = ${sheetId}
         returning id`
+      return rows.length === 1
+    },
+
+    async putFile(sheetId, file, max) {
+      // The count check and the insert are one statement; the bytes are bound as a parameter.
+      const rows = await sql`
+        insert into sheet_files (id, sheet_id, name, type, size, bytes)
+        select ${file.id}, ${sheetId}, ${file.name}, ${file.type}, ${file.bytes.length}, ${file.bytes}
+        where (select count(*) from sheet_files where sheet_id = ${sheetId}) < ${max}
+        returning id`
+      return rows.length === 1
+    },
+
+    async getFile(sheetId, fileId) {
+      const [row] = await sql<{ id: string; name: string; type: AttachmentType; size: number; bytes: Buffer }[]>`
+        select id, name, type, size, bytes from sheet_files where id = ${fileId} and sheet_id = ${sheetId}`
+      return row ? { id: row.id, name: row.name, type: row.type, size: row.size, bytes: Buffer.from(row.bytes) } : null
+    },
+
+    async removeFile(sheetId, fileId) {
+      const rows = await sql`delete from sheet_files where id = ${fileId} and sheet_id = ${sheetId} returning id`
       return rows.length === 1
     },
   }

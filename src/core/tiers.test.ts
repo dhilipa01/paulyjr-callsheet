@@ -91,3 +91,40 @@ describe('projectSheet', () => {
     }
   })
 })
+
+describe('attachments by tier', () => {
+  const withFiles = (): Sheet => {
+    const copy = structuredClone(seed)
+    copy.doc.attachments = [
+      { id: 'f-map', name: 'map.pdf', type: 'application/pdf', size: 100 },
+      { id: 'f-contract', name: 'deal.pdf', type: 'application/pdf', size: 200, priv: true },
+    ]
+    return copy
+  }
+
+  it('hides private files from view, including their names', () => {
+    const view = projectSheet(withFiles(), 'view')
+    expect(view.doc.attachments?.map((f) => f.id)).toEqual(['f-map'])
+    expect(JSON.stringify(view)).not.toContain('deal.pdf')
+  })
+
+  it('drops the list when nothing is left for view', () => {
+    const copy = withFiles()
+    copy.doc.attachments = copy.doc.attachments?.filter((f) => f.priv)
+    expect('attachments' in projectSheet(copy, 'view').doc).toBe(false)
+  })
+
+  it('shows every file to priv and edit', () => {
+    expect(projectSheet(withFiles(), 'priv').doc.attachments).toHaveLength(2)
+    expect(projectSheet(withFiles(), 'edit').doc.attachments).toHaveLength(2)
+  })
+
+  it('rejects duplicate ids and more than eight files in the schema', () => {
+    const dup = withFiles()
+    dup.doc.attachments = [dup.doc.attachments![0]!, dup.doc.attachments![0]!]
+    expect(sheetSchema.safeParse(dup).success).toBe(false)
+    const many = withFiles()
+    many.doc.attachments = Array.from({ length: 9 }, (_, i) => ({ id: `f${i}`, name: 'a.pdf', type: 'application/pdf' as const, size: 1 }))
+    expect(sheetSchema.safeParse(many).success).toBe(false)
+  })
+})

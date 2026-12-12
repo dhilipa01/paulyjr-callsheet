@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ATTACHMENT_TYPES, MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES } from './attachments.js'
 import { callSchema } from './call.js'
 
 const idSchema = z
@@ -92,6 +93,16 @@ const instructionSchema = z.strictObject({
   notes: z.string().min(1).max(500),
 })
 
+// Metadata only: the bytes live in their own table and are served by the files route.
+const attachmentSchema = z.strictObject({
+  id: idSchema,
+  name: z.string().min(1).max(120),
+  type: z.enum(ATTACHMENT_TYPES),
+  size: z.number().int().min(1).max(MAX_ATTACHMENT_BYTES),
+  // Hidden from view links; shown to priv and edit links.
+  priv: z.boolean().optional(),
+})
+
 export const docSchema = z
   .strictObject({
     v: z.literal(1),
@@ -112,6 +123,7 @@ export const docSchema = z
     extras: z.array(extraSchema).max(100),
     crew: z.array(crewSchema).max(400),
     instructions: z.array(instructionSchema).max(40),
+    attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS).optional(),
     hidden: z.array(sectionSchema).max(5),
     draft: z.boolean(),
   })
@@ -135,6 +147,12 @@ export const docSchema = z
     unique('extras')
     unique('crew')
     unique('instructions')
+
+    const seenFiles = new Set<string>()
+    doc.attachments?.forEach((file, i) => {
+      if (seenFiles.has(file.id)) issue(['attachments', i, 'id'], 'Duplicate id')
+      seenFiles.add(file.id)
+    })
 
     const talentIds = new Set(doc.talent.map((t) => t.id))
     doc.crew.forEach((c, i) => {
