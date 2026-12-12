@@ -26,6 +26,13 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Share dialog with a recipients list and messages for SMS, email, WhatsApp and copied text.
 - The landing page opens the privileged view by default so the demo shows contacts. `?tier=view` shows the plain view.
 
+- Drag to reorder for talent, extras, crew (within a department) and department notes, with the up and down buttons kept as the keyboard route.
+- File attachments (PDF, PNG, JPEG, 2 MB each, 8 per sheet) on published sheets, checked by file signature on the server, with an option to show a file only on privileged links. Needs the `sheet_files` table in `supabase/schema.sql`.
+- Weather from MET Norway and place search from OpenStreetMap, both called from the server with an identifying User-Agent (`MET_USER_AGENT`, `GEOCODER_URL`), plus sunrise and sunset worked out in `src/core/sun.ts`.
+- Live viewer: polls every 5 seconds while the tab is visible, resumes on focus or reconnect, and shows an Updated or Offline status.
+- A share image (`public/og.png`) with a script to rebuild it, and a favicon.
+- Table headers repeat on every printed page.
+
 ### Changed
 - TypeScript is pinned to 6.0, because typescript-eslint does not support TypeScript 7 yet.
 - Node is pinned to 22.x.
